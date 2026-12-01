@@ -1,0 +1,36 @@
+{
+  "status": "draft for Paula's content read",
+  "note": "The Tuesday sync's printed agenda. Three decisions in 30 minutes, then the wrap-up. The calls are the same three for every item, and a visitor's call stays in their browser tab.",
+  "slot": { "weekday": "Tuesday", "time": "10:00", "minutes": 30 },
+  "wrap_up_minutes": 2,
+  "calls": ["Approve", "Approve with conditions", "Send back"],
+  "items": [
+    {
+      "id": "I1",
+      "title": "Morning Brief handoff",
+      "owner": "C03",
+      "with": ["C04", "C02"],
+      "minutes": 14,
+      "question": "Does engineering take over the Morning Brief prototype from the CEO's office?",
+      "agents": ["A02", "A03"]
+    },
+    {
+      "id": "I2",
+      "title": "Growth pipeline",
+      "owner": "C06",
+      "with": [],
+      "minutes": 8,
+      "question": "Which channel gets next quarter's extra budget?",
+      "agents": ["A05"]
+    },
+    {
+      "id": "I3",
+      "title": "Open-weight model test",
+      "owner": "C05",
+      "with": ["C07"],
+      "minutes": 6,
+      "question": "Do we start a 90-day test of an open-weight model on two low-risk internal tasks?",
+      "agents": ["A04", "A06"]
+    }
+  ]
+}
