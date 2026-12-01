@@ -35,6 +35,7 @@
     "test": "vitest run",
     "eval": "tsx --env-file-if-exists=.env.local scripts/eval-run.ts",
     "eval:full": "tsx --env-file-if-exists=.env.local scripts/eval-run.ts --full",
+    "eval:candidates": "tsx --env-file-if-exists=.env.local scripts/eval-run.ts --candidates",
     "eval:view": "tsx scripts/eval-view.ts",
     "eval:pull": "tsx scripts/eval-pull.ts",
     "eval:fixtures": "tsx --env-file-if-exists=.env.local scripts/eval-fixtures.ts",

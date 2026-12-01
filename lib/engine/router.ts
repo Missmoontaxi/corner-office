@@ -47,6 +47,21 @@ export function route(task: string, opts: { mode?: Mode; owner?: boolean; judged
   }
   for (const m of chain) {
     if (models.blocked.includes(m)) throw new Error(`Blocked model ${m} in chain for ${task}`);
+    // A candidate never serves a route. It runs only when an eval pins it, until Paula promotes it.
+    if (models.models[m]?.roles?.includes("candidate")) throw new Error(`Candidate ${m} in chain for ${task}`);
   }
   return { task, alias, chain, effort: t.effort, maxOutput: t.max_output, reason: why };
+}
+
+// The judges for one judged model on a cross-vendor task. A maker with its own named judge gets that judge.
+// A maker with none, such as Google, gets every named judge, since none of them shares its maker, and the
+// grade passes only if all of them pass it.
+export function judgesFor(task: string, judgedModel: string): string[] {
+  const t = policy().routing.tasks[task];
+  if (!t?.cross_vendor) throw new Error(`${task} is not a cross-vendor judge task`);
+  const judged = vendorOf(judgedModel);
+  const named = t.judge_for ?? {};
+  if (named[judged]) return [named[judged]];
+  const all = [...new Set(Object.values(named))].filter((m) => vendorOf(m) !== judged);
+  return all.length ? all : [route(task, { judgedModel }).chain[0]!];
 }

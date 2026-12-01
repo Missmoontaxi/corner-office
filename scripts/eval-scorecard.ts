@@ -8,7 +8,7 @@ import path from "node:path";
 import { loadRubric } from "../evals/lib";
 import { buildScorecard, scorecardMarkdown, usdPerBrief, type EvalResult, type Role } from "../evals/scorecard";
 import { policy } from "../lib/engine/policy";
-import { route } from "../lib/engine/router";
+import { judgesFor } from "../lib/engine/router";
 
 const args = process.argv.slice(2);
 const flag = (name: string) => {
@@ -36,7 +36,8 @@ const scorecard = buildScorecard(results, loadRubric(), {
   // The calibration review decides when this flips. Until Paula says so, the judges are not calibrated.
   judgesCalibrated: false,
   roleOf,
-  judgeOf: (model) => route("judge.ci", { judgedModel: model }).chain[0]!,
+  // The same judges the grader used. A model graded by more than one passes a row only if all of them pass it.
+  judgeOf: (model) => judgesFor("judge.ci", model).join(" and "),
 });
 
 const jsonOut = flag("json") ?? path.join(process.cwd(), "recordings", "scorecard.json");

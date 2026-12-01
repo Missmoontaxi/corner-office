@@ -15,6 +15,8 @@ export type JudgeInput = {
   day: DayV1;
   brief: BriefV1;
   judgedModel: string;
+  // Pins the judge, for a judged model graded by more than one judge. Otherwise the router picks.
+  judgeModel?: string;
   // Decisions open before today, which the brief saw too, so carry-over marks can be checked.
   openBefore?: { question: string; detail?: string }[];
   client: Receipt["client"];
@@ -40,6 +42,7 @@ export async function judge(input: JudgeInput) {
     client: input.client,
     runKind: "live",
     judgedModel: input.judgedModel,
+    model: input.judgeModel,
   });
   return { ...output, judge: receipt.route.model, receipt };
 }

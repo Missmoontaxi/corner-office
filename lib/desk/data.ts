@@ -31,6 +31,8 @@ function modelCards(scorecard: Scorecard | null, briefs: { model: string; costMi
   const judge = routing.tasks["judge.ci"]?.judge_for ?? {};
   const order = (id: string) => (id === brief?.primary ? 0 : id === brief?.fallback ? 1 : 2);
   return Object.entries(models.models)
+    // Candidates stay off the cards until the Model drawer (issue #46) gives them their own.
+    .filter(([, m]) => !m.roles?.includes("candidate"))
     .sort(([a], [b]) => order(a) - order(b))
     .map(([id, m]) => {
       // Jobs it leads come before jobs it backs up, in the order JOBS lists them.

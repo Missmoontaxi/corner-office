@@ -4,7 +4,7 @@
 import { randomUUID } from "node:crypto";
 import { Output, streamText } from "ai";
 import type { z } from "zod";
-import type { Receipt } from "./contracts";
+import type { Effort, Receipt } from "./contracts";
 import { activeDriver, languageModel, listCostMicroUsd } from "./drivers";
 import { policy, policyVersion } from "./policy";
 import { route, vendorOf, type Mode } from "./router";
@@ -26,6 +26,9 @@ export type RunInput<T> = {
   sources?: Receipt["sources"];
   // Evals pin one model so each vendor is scored on its own, with no fallback.
   model?: string;
+  // With a pinned model only, an eval may set the model's own effort and output cap (candidates, issue #25).
+  effort?: Effort;
+  maxOutput?: number;
 };
 
 export type RunResult<T> = { output: T; receipt: Receipt };
@@ -40,7 +43,15 @@ const micro = (usd: unknown) => (usd == null || usd === "" ? null : Math.round(N
 
 export async function runStructured<T>(input: RunInput<T>): Promise<RunResult<T>> {
   const routed = route(input.task, { mode: input.mode, owner: input.owner, judgedModel: input.judgedModel });
-  const r = input.model ? { ...routed, chain: [input.model], reason: `${input.task}, pinned to ${input.model} for evaluation.` } : routed;
+  const r = input.model
+    ? {
+        ...routed,
+        chain: [input.model],
+        effort: input.effort ?? routed.effort,
+        maxOutput: input.maxOutput ?? routed.maxOutput,
+        reason: `${input.task}, pinned to ${input.model} for evaluation${input.effort || input.maxOutput ? `, at ${input.effort ?? routed.effort} effort and ${input.maxOutput ?? routed.maxOutput} tokens` : ""}.`,
+      }
+    : routed;
   const { timeouts } = policy().routing;
   const driver = activeDriver();
   const attempts: Attempt[] = [];
