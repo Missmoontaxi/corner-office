@@ -5,9 +5,13 @@ import { z } from "zod";
 // Policy
 
 export const ModelEntry = z.object({
-  vendor: z.enum(["anthropic", "openai"]),
+  // The model's maker. Judges are picked by maker, so no model grades its own maker's work.
+  vendor: z.enum(["anthropic", "openai", "google"]),
   gateway: z.string(),
-  direct: z.string(),
+  // The vendor's own API ID for DRIVER=direct. Candidates have none and run only through the gateway.
+  direct: z.string().optional(),
+  // The gateway hosts allowed to serve it, in order. Defaults to the maker's own host.
+  hosts: z.array(z.string()).min(1).optional(),
   in: z.number(),
   out: z.number(),
   no_retire_before: z.union([z.string(), z.date()]).optional(),

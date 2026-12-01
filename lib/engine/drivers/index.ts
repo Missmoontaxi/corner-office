@@ -21,8 +21,11 @@ export function languageModel(model: string, driver: Driver = activeDriver()): {
   if (driver === "gateway") {
     gw ??= createGateway();
     // Pin each vendor's own host, so Claude never runs on Bedrock or Vertex and Paula's key is used.
-    return { model: gw(entry.gateway), providerOptions: { gateway: { order: [entry.vendor], only: [entry.vendor] } } };
+    // A candidate names its own hosts, the ones the candidate check proved (scripts/check-candidates.mjs).
+    const hosts = entry.hosts ?? [entry.vendor];
+    return { model: gw(entry.gateway), providerOptions: { gateway: { order: hosts, only: hosts } } };
   }
+  if (!entry.direct || entry.vendor === "google") throw new Error(`${model} runs only through the gateway`);
   if (entry.vendor === "anthropic") {
     const apiKey = process.env.ANTHROPIC_API_KEY ?? process.env.ANTHROPIC_EVAL_KEY;
     return { model: createAnthropic({ apiKey })(entry.direct), providerOptions: {} };
