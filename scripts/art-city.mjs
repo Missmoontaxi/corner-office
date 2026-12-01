@@ -1,7 +1,7 @@
 // The City view. Puts a Manhattan skyline into the window panes of Paula's locked painting and nowhere else.
-// The panes and what stands in front of them (monitor, lamp, calendar) come from scene/manifest.json. With
-// Paula's repaint in art/source (manifest windows.city.file) its pixels inside the panes are used. Until then,
-// or with --standin, a flat placeholder skyline drawn here stands in so the switch can be tried.
+// The panes and what stands in front of them (monitor, lamp, calendar, as boxes or traced outlines) come from
+// scene/manifest.json. With Paula's repaint in art/source (manifest windows.city.file) its pixels inside the
+// panes are used. Until then, or with --standin, a flat placeholder skyline drawn here stands in so the switch can be tried.
 // Then it checks that not one pixel changed outside the mask, and writes the composite next to the master,
 // outside git, for scripts/art-build.mjs.
 // Usage: node scripts/art-city.mjs [--standin]
@@ -21,7 +21,13 @@ const Y = (p) => ((p / 100) * H).toFixed(1);
 const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" shape-rendering="crispEdges">
   <rect width="100%" height="100%" fill="black"/>
   ${m.windows.panes.map((p) => `<polygon fill="white" points="${p.points.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}"/>`).join("\n  ")}
-  ${m.windows.keep.map((k) => `<rect fill="black" x="${X(k.x0)}" y="${Y(k.y0)}" width="${X(k.x1 - k.x0)}" height="${Y(k.y1 - k.y0)}"/>`).join("\n  ")}
+  ${m.windows.keep
+    .map((k) =>
+      k.points
+        ? `<polygon fill="black" points="${k.points.map(([x, y]) => `${X(x)},${Y(y)}`).join(" ")}"/>`
+        : `<rect fill="black" x="${X(k.x0)}" y="${Y(k.y0)}" width="${X(k.x1 - k.x0)}" height="${Y(k.y1 - k.y0)}"/>`,
+    )
+    .join("\n  ")}
 </svg>`;
 
 // A deterministic placeholder. Hazy sky, three rows of towers in stone and glass, and an autumn park canopy in
