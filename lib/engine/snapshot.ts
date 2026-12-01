@@ -25,7 +25,8 @@ export const Snapshot = z.object({
 });
 export type Snapshot = z.infer<typeof Snapshot>;
 
-const configured = () => !!(process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID);
+// Writes and reads run on Vercel OIDC with the store ID. The read-write token was revoked Tue 12/1.
+const configured = () => !!process.env.BLOB_STORE_ID;
 
 // Only a run that passed the promote gate reaches here, and the schema enforces that too.
 export async function publishSnapshot(s: Snapshot) {
