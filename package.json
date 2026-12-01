@@ -24,6 +24,7 @@
     "check:direct": "node scripts/check-direct-models.mjs",
     "check:mcp": "node scripts/check-mcp.mjs",
     "graybox:wide": "node scripts/graybox-wide.mjs ../art/graybox",
+    "graybox:room": "node scripts/graybox-room.mjs ../art/graybox",
     "art:build": "node scripts/art-build.mjs",
     "art:wall": "node scripts/art-wall.mjs",
     "brief": "tsx --env-file-if-exists=.env.local scripts/brief.ts",
