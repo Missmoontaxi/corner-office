@@ -1,0 +1,13 @@
+# Digest evals, admission run (issue #25). The two candidates on every case. Gemini is graded by both named
+# judges, gpt-oss by Sonnet since its maker is OpenAI. Score the result with pnpm eval:admission.
+description: Daily Digest evals, candidates admission run
+prompts: ["{{case_id}}"]
+providers:
+  - id: file://provider.ts
+    label: gemini-3.8-flash
+    config: { model: gemini-3.8-flash }
+  - id: file://provider.ts
+    label: gpt-oss-120b
+    config: { model: gpt-oss-120b }
+tests: file://loaders/csv-to-assertions.ts
+evaluateOptions: { maxConcurrency: 4 }
