@@ -90,5 +90,25 @@
       "br": [40.72, 74.39],
       "note": "Corners of the blank calendar page, x and y in percent of the source. Today's date is drawn on it, below the rings."
     }
+  },
+  "windows": {
+    "note": "The window glass, traced on CornerOfficeC.png in percent, each pane measured to the edges of its dark steel frame, so the frames never change. keep is what stands in front of the glass, cut out of the mask. scripts/art-city.mjs puts the City view into the panes only.",
+    "panes": [
+      { "id": "side_1", "points": [[0, 0], [2.84, 0], [2.84, 80.6], [0, 83.2]] },
+      { "id": "side_2", "points": [[3.85, 0], [5.5, 0], [9.19, 2.8], [9.19, 74.9], [3.85, 79.7]] },
+      { "id": "side_3", "points": [[10.1, 4.2], [16.05, 10.2], [16.05, 68.7], [10.1, 74.1]] },
+      { "id": "far_1", "points": [[17.33, 10.07], [23.21, 10.07], [23.21, 66.08], [17.33, 66.08]] },
+      { "id": "far_2", "points": [[23.99, 10.07], [30.14, 10.07], [30.14, 66.08], [23.99, 66.08]] },
+      { "id": "far_3", "points": [[30.91, 10.07], [37.91, 10.07], [37.91, 66.08], [30.91, 66.08]] },
+      { "id": "far_4", "points": [[38.58, 10.07], [43.95, 10.07], [43.95, 66.08], [38.58, 66.08]] },
+      { "id": "far_5", "points": [[44.63, 10.07], [51.32, 10.07], [51.32, 66.08], [44.63, 66.08]] }
+    ],
+    "keep": [
+      { "id": "monitor", "x0": 38.8, "x1": 61.7, "y0": 37.6, "y1": 63.5 },
+      { "id": "lamp_shade", "x0": 31.6, "x1": 38.4, "y0": 44.7, "y1": 53.9 },
+      { "id": "lamp_pole", "x0": 34.5, "x1": 35.3, "y0": 40.7, "y1": 66.5 },
+      { "id": "calendar", "x0": 32.4, "x1": 41.0, "y0": 65.5, "y1": 79.2 }
+    ],
+    "city": { "file": "CornerOfficeC-city.png", "standin": true, "note": "standin true draws a placeholder skyline in code until Paula's repaint is in art/source." }
   }
 }
