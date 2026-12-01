@@ -1,7 +1,7 @@
 // The desk brief task: builds the prompt from a day and runs it through the engine.
 import fs from "node:fs";
 import path from "node:path";
-import { BriefV1, type DayV1, type Receipt } from "./contracts";
+import { BriefV1, type DayV1, type Effort, type Receipt } from "./contracts";
 import { runStructured, type RunResult } from "./run";
 import type { Mode } from "./router";
 import { allowlistFor, filterBrief, filterGuardrails } from "./guard/filter";
@@ -44,7 +44,7 @@ export function briefSources(day: DayV1): Receipt["sources"] {
 
 export async function runBrief(
   day: DayV1,
-  opts: { task?: "desk.brief.precompute" | "desk.brief.live"; mode?: Mode; client: Receipt["client"]; runKind: Receipt["runKind"]; owner?: boolean; model?: string; openBefore?: OpenDecision[] },
+  opts: { task?: "desk.brief.precompute" | "desk.brief.live"; mode?: Mode; client: Receipt["client"]; runKind: Receipt["runKind"]; owner?: boolean; model?: string; effort?: Effort; maxOutput?: number; openBefore?: OpenDecision[] },
 ): Promise<RunResult<BriefV1>> {
   const { system, prompt } = briefMessages(day, opts.openBefore);
   return runStructured({
@@ -58,6 +58,8 @@ export async function runBrief(
     mode: opts.mode,
     owner: opts.owner,
     model: opts.model,
+    effort: opts.effort,
+    maxOutput: opts.maxOutput,
     sources: briefSources(day),
   });
 }
