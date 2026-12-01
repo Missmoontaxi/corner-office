@@ -1,0 +1,26 @@
+{
+  "version": "room-graybox-v1",
+  "note": "The conference room blockout, in the office's shipped format. A wide master like the office's (2960 by 1648), with the phone crop taken from its center at the same x 24.5 to 76. Every live object sits inside the phone crop. Boxes are percent of the phone crop (x) and of the full height (y), as in spec 3.2, so the phone view needs no conversion.",
+  "wide": { "width": 2960, "height": 1648 },
+  "phone_crop": { "x0": 24.5, "x1": 76.0 },
+  "vanishing_point": { "x": 50, "y": 36 },
+  "rules": { "min_live_width": 13.7, "min_gap": 2, "live_y_min": 12, "live_y_max": 92, "note": "13.7 percent of the crop is 160 pixels at 1170, the lock checklist's minimum" },
+  "set_dressing": {
+    "far_wall": { "y0": 12, "y1": 50, "wide_x0": 14, "wide_x1": 86 },
+    "table": { "far_y": 52, "far_half_width": 20, "near_y": 92 },
+    "display_stand": { "x0": 48.5, "x1": 51.5, "y0": 40, "y1": 50 },
+    "pendant": { "x0": 30, "x1": 70, "y0": 5, "y1": 7 }
+  },
+  "objects": [
+    { "id": "display", "live": true, "x0": 24, "x1": 76, "y0": 18, "y1": 40, "note": "Face-on, thin bezel, screen dark charcoal and even" },
+    { "id": "whiteboard", "live": true, "x0": 4, "x1": 20, "y0": 20, "y1": 48, "note": "Rolling, face-on, abstract marker boxes, no letters" },
+    { "id": "door", "live": true, "x0": 82, "x1": 97, "y0": 14, "y1": 49, "note": "Closed frosted glass bay in the steel grid, cool daylight behind" },
+    { "id": "speakerphone", "live": true, "x0": 42, "x1": 58, "y0": 55, "y1": 61 },
+    { "id": "pastry_box", "live": true, "x0": 61, "x1": 75, "y0": 56, "y1": 63 },
+    { "id": "sticky_notes", "live": true, "x0": 12, "x1": 30, "y0": 68, "y1": 80 },
+    { "id": "open_laptop", "live": true, "x0": 66, "x1": 88, "y0": 66, "y1": 80, "note": "Screen dark and even, no logo" },
+    { "id": "agenda", "live": true, "x0": 36, "x1": 62, "y0": 78, "y1": 90, "note": "Printed agenda in front of you, no legible text" },
+    { "id": "closed_laptop_a", "live": false, "x0": 27, "x1": 38, "y0": 55, "y1": 59.5 },
+    { "id": "carafe", "live": false, "x0": 31, "x1": 37, "y0": 60.5, "y1": 66 }
+  ]
+}
