@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { describe as say, privateTerms, scan } from "./confidential.mjs";
 
 const files: [string, string][] = [
-  ["persona/team-sync/agenda.json", '{ "title": "Open-weight model test" }\n{ "note": "Barron’s style" }'],
-  ["app/sync/page.tsx", "<p>Every evening the team meets.</p>"],
+  ["persona/team-sync/agenda.json", '{ "title": "Open-weight model test" }\n{ "note": "Larkin’s style" }'],
+  ["app/sync/page.tsx", "<p>Every banana the team eats.</p>"],
 ];
 
 describe("confidentiality scan", () => {
@@ -15,13 +15,13 @@ describe("confidentiality scan", () => {
   });
 
   it("folds case, accents and curly apostrophes", () => {
-    expect(scan(files, { publicTerms: [], privateTerms: ["BARRON'S"] })).toHaveLength(1);
+    expect(scan(files, { publicTerms: [], privateTerms: ["LARKIN'S"] })).toHaveLength(1);
     expect(scan([["a.md", "Café Nord"]], { publicTerms: [], privateTerms: ["cafe nord"] })).toHaveLength(1);
   });
 
   it("matches whole words only, so a short term never fires inside a longer word", () => {
-    expect(scan(files, { publicTerms: [], privateTerms: ["eve"] })).toEqual([]);
-    expect(scan([["a.md", "Christmas Eve."]], { publicTerms: [], privateTerms: ["eve"] })).toHaveLength(1);
+    expect(scan(files, { publicTerms: [], privateTerms: ["ana"] })).toEqual([]);
+    expect(scan([["a.md", "Ask Ana."]], { publicTerms: [], privateTerms: ["ana"] })).toHaveLength(1);
   });
 
   it("names public terms, since they are already public", () => {
