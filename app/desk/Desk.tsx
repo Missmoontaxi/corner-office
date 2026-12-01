@@ -13,6 +13,7 @@ import { CloseButton, Dialog } from "./Dialog";
 import { CompareView } from "./Compare";
 import { CalendarDoc, KpiDoc } from "./Documents";
 import { EngineRoom } from "./EngineRoom";
+import { readViewCookie, resolveView, VIEW_ALT, viewCookie, type View } from "@/lib/desk/view";
 import { useWeather } from "./useWeather";
 
 function subscribe(onChange: () => void) {
@@ -21,9 +22,11 @@ function subscribe(onChange: () => void) {
 }
 const readSize = () => `${window.innerWidth}x${window.innerHeight}`;
 const px = (r: Rect) => ({ left: r.left, top: r.top, width: r.width, height: r.height });
-const art = (w: number, ext: string) => `/art/office-phone-${manifest.version}-${w}.${ext}`;
+const suffix = (v: View) => (v === "city" ? "-city" : "");
+const art = (w: number, ext: string, v: View = "country") => `/art/office-phone-${manifest.version}${suffix(v)}-${w}.${ext}`;
 // The whole painting for desktops and landscape tablets, 2960 by 1648.
-const WIDE_ART = `/art/office-wide-${manifest.version}.webp`;
+const wideArt = (v: View = "country") => `/art/office-wide-${manifest.version}${suffix(v)}.webp`;
+const WIDE_ART = wideArt();
 // The title row is 8 points of padding plus one 44-point row. The byline sits below it.
 const TITLE_ROW_BOTTOM = 8 + MIN_HIT;
 
@@ -125,6 +128,10 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
   const [steam, setSteam] = useState(false);
   const time = useNewYorkTime();
   const awake = useWake();
+  const [view, chooseView] = useWindowView();
+  // The City image loads only once City is wanted, fades in after it decodes, and stays loaded after that.
+  const [cityReady, setCityReady] = useState(false);
+  const cityWanted = view === "city" || cityReady;
 
   const decisions = data.brief.decisions.length;
   const headline = `Today: ${decisions} Decision${decisions === 1 ? "" : "s"}`;
@@ -173,14 +180,15 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
   const page = calendarPage(l.scene, l.frame);
   const piece = open?.kind === "art" ? wall.pieces.find((p) => p.id === open.id) : undefined;
 
+  // overflow-clip, not hidden, so focus moving into a dialog can never scroll the scene sideways.
   return (
-    <div className="fixed inset-0 overflow-hidden bg-neutral-950 text-white">
+    <div className="fixed inset-0 overflow-clip bg-neutral-950 text-white">
       <div
         className="absolute inset-0 motion-safe:animate-[settle_900ms_ease-out]"
         style={{ transformOrigin: origin, transform: zoom ? "scale(2.4)" : "scale(1)", transition: zoom ? "transform 400ms ease-in" : undefined }}
       >
         {/* Tall phones show more height than the painting has, and wide screens more width, so a soft copy of it fills the space. */}
-        <img aria-hidden src={wide ? WIDE_ART : art(750, "webp")} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover object-top opacity-60 blur-2xl select-none" draggable={false} />
+        <img aria-hidden src={wide ? wideArt(view === "city" && cityReady ? "city" : "country") : art(750, "webp", view === "city" && cityReady ? "city" : "country")} alt="" className="absolute inset-0 h-full w-full scale-110 object-cover object-top opacity-60 blur-2xl select-none" draggable={false} />
         <div aria-hidden className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/50 to-transparent" style={{ height: l.scene.top + 40 }} />
         <picture key={l.frame}>
           {wide ? null : <source type="image/avif" srcSet={`${art(750, "avif")} 750w, ${art(1080, "avif")} 1080w, ${art(1170, "avif")} 1170w`} sizes="100vw" />}
@@ -188,12 +196,35 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
             src={wide ? WIDE_ART : art(1170, "webp")}
             srcSet={wide ? undefined : `${art(750, "webp")} 750w, ${art(1080, "webp")} 1080w, ${art(1170, "webp")} 1170w`}
             sizes={wide ? undefined : "100vw"}
-            alt="Alex Ellery's corner office. A walnut desk with a monitor, keyboard and mouse, a desk calendar, a letter tray and a coffee cup, with floor-to-ceiling windows onto an autumn Hudson Valley forest"
+            alt={VIEW_ALT[view]}
             className="absolute select-none"
             style={px(l.scene)}
             draggable={false}
           />
         </picture>
+        {/* The City view is the same painting with only the window glass changed, so it lies exactly over the
+            Country one and crossfades on opacity. */}
+        {cityWanted ? (
+          <picture key={`city-${l.frame}`}>
+            {wide ? null : <source type="image/avif" srcSet={`${art(750, "avif", "city")} 750w, ${art(1080, "avif", "city")} 1080w, ${art(1170, "avif", "city")} 1170w`} sizes="100vw" />}
+            <img
+              src={wide ? wideArt("city") : art(1170, "webp", "city")}
+              srcSet={wide ? undefined : `${art(750, "webp", "city")} 750w, ${art(1080, "webp", "city")} 1080w, ${art(1170, "webp", "city")} 1170w`}
+              sizes={wide ? undefined : "100vw"}
+              alt=""
+              aria-hidden
+              data-testid="city-art"
+              onLoad={() => setCityReady(true)}
+              // A cached image can finish before the load handler is attached, so check on mount as well.
+              ref={(el) => {
+                if (el?.complete && el.naturalWidth) setCityReady(true);
+              }}
+              className="pointer-events-none absolute transition-opacity duration-[400ms] select-none motion-reduce:transition-none"
+              style={{ ...px(l.scene), opacity: view === "city" && cityReady ? 1 : 0 }}
+              draggable={false}
+            />
+          </picture>
+        ) : null}
 
         {wall.pieces.map((p) => {
           const frame = p.frame as keyof typeof manifest.openings;
@@ -266,6 +297,8 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
       <header className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent px-4 pt-2" style={{ height: TOP_BAR_HEIGHT }}>
         <div className="flex items-center justify-between">
           <h1 className={`${headlineFont.className} text-2xl font-bold tracking-tight drop-shadow`}>Corner Office</h1>
+          {/* Phones have no room in this row, so there the switch sits at the top of What's on the desk. */}
+          {wide ? <WindowViewSwitch view={view} onChange={chooseView} className="ml-auto mr-2" /> : null}
           <button type="button" onClick={() => go({ kind: "list" })} className="min-h-11 rounded-full bg-white/10 px-4 text-sm font-medium backdrop-blur hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-sky-300">
             What’s on the desk
           </button>
@@ -324,6 +357,12 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
 
       <Dialog open={open?.kind === "list"} onClose={close} label="What's on the desk" className="h-[100dvh] w-[100vw] sm:h-auto sm:max-h-[92dvh] sm:w-[min(520px,96vw)] sm:rounded-2xl">
         <Frame title="What's on the desk" onClose={close} honesty={data.honesty}>
+          {wide ? null : (
+            <div className="mb-3 flex items-center justify-between gap-3 text-sm">
+              <span className="font-medium">Window view</span>
+              <WindowViewSwitch view={view} onChange={chooseView} />
+            </div>
+          )}
           <ul className="divide-y divide-white/10 text-sm">
             {Object.entries(ACTIONS)
               .filter(([id]) => id !== "mouse")
@@ -339,6 +378,52 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
         </Frame>
       </Dialog>
     </div>
+  );
+}
+
+// The view starts from ?view= in the address, then the visitor's cookie, then a personal link's default.
+// Choosing writes the cookie in the browser only.
+// The first render is a blank placeholder until the screen size is known, so reading the address and cookie in
+// the initializer cannot cause a hydration mismatch.
+const chosenView = () => {
+  if (typeof window === "undefined") return null;
+  const url = new URLSearchParams(window.location.search).get("view");
+  const cookie = readViewCookie(document.cookie);
+  return url || cookie ? resolveView({ url, cookie }) : null;
+};
+
+function useWindowView(): [View, (v: View) => void] {
+  const [view, setView] = useState<View>(() => chosenView() ?? "country");
+  useEffect(() => {
+    if (chosenView()) return;
+    let live = true;
+    fetch("/api/owner", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((o: { link?: { view?: string } }) => live && setView(resolveView({ link: o.link?.view })))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const choose = (v: View) => {
+    document.cookie = viewCookie(v);
+    setView(v);
+  };
+  return [view, choose];
+}
+
+// A native two-option radio group, so Tab reaches it once and the arrow keys move between the options.
+function WindowViewSwitch({ view, onChange, className = "" }: { view: View; onChange: (v: View) => void; className?: string }) {
+  return (
+    <fieldset className={`flex rounded-full bg-white/10 p-0.5 text-sm backdrop-blur ${className}`}>
+      <legend className="sr-only">Window view</legend>
+      {(["country", "city"] as const).map((v) => (
+        <label key={v} className={`relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-3 font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300 ${view === v ? "bg-white/25" : "text-white/70 hover:bg-white/10"}`}>
+          <input type="radio" name="window-view" value={v} checked={view === v} onChange={() => onChange(v)} className="sr-only" />
+          {v === "country" ? "Country" : "City"}
+        </label>
+      ))}
+    </fieldset>
   );
 }
 
