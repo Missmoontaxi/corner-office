@@ -109,6 +109,6 @@
       { "id": "lamp_pole", "x0": 34.5, "x1": 35.3, "y0": 40.7, "y1": 66.5 },
       { "id": "calendar", "x0": 32.4, "x1": 41.0, "y0": 65.5, "y1": 79.2 }
     ],
-    "city": { "file": "CornerOfficeC-city.png", "standin": true, "note": "standin true draws a placeholder skyline in code until Paula's repaint is in art/source." }
+    "city": { "file": "CornerOfficeC-city.png", "standin": false, "note": "Paula's Midjourney repaint, Mon 11/30. Only the glass panes are taken from it." }
   }
 }
