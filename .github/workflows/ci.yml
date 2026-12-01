@@ -42,6 +42,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
+      # A throwaway owner secret made fresh for this run, so the room gate test can prove the owner gets in.
+      - run: echo "OWNER_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: pnpm test:viewport
   mcp:
     runs-on: ubuntu-latest
