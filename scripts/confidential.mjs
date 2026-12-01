@@ -10,9 +10,30 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-// Public terms can be named in output, since they are already in this file.
+// Public terms can be named in output, since they are already in this file. Besides the two banned topics, they
+// are CareBird's real-world neighbors, names close to CareBird's or real care companies a visitor could mistake
+// for it, so the fiction never borrows one. Everyday words such as "honor" and "papa" stay off on purpose.
 /** @type {string[]} */
-export const PUBLIC_TERMS = ["peptide", "sandwich generation"];
+export const PUBLIC_TERMS = [
+  "peptide",
+  "sandwich generation",
+  // Name echoes
+  "CareBridge",
+  "Carelon",
+  "CareMore",
+  "CaringBridge",
+  "Birdie",
+  "Bluebird Care",
+  "Bluebird Homecare",
+  // Care coordination companies
+  "Wellthy",
+  "Cariloop",
+  "Included Health",
+  "Thyme Care",
+  "Hera",
+  "Home Instead",
+  "Care.com",
+];
 
 /** @param {string} text */
 const lines = (text) =>
