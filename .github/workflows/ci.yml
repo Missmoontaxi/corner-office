@@ -26,7 +26,10 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Private terms come from a secret, one per line. The scan never prints a term, only its position.
       - run: pnpm seed:check
+        env:
+          DENYLIST: ${{ secrets.DENYLIST }}
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm lint

@@ -1,0 +1,68 @@
+{
+  "status": "draft for Paula's content read",
+  "note": "Who attends the Tuesday sync and the agents and scripts that prepare it. People are cast IDs from persona/executive-life/cast.json, so the room and the desk share one cast list. Every agent has a named human owner and a written scope, and none can send anything.",
+  "people": [
+    { "cast": "C02", "chairs": true },
+    { "cast": "C03" },
+    { "cast": "C04" },
+    { "cast": "C05" },
+    { "cast": "C06" },
+    { "cast": "C07" }
+  ],
+  "agents": [
+    {
+      "id": "A01",
+      "name": "Chief of staff agent",
+      "owner": "C02",
+      "model": true,
+      "prepares": "The agenda from the week's status notes, the time boxes, the minutes, action items and follow-up drafts",
+      "can": "Reads status notes and calendars",
+      "writes": "drafts"
+    },
+    {
+      "id": "A02",
+      "name": "Readiness check",
+      "owner": "C03",
+      "model": false,
+      "prepares": "The handoff readiness check against the eight artifacts",
+      "can": "Reads the repo at a pinned commit",
+      "writes": "none"
+    },
+    {
+      "id": "A03",
+      "name": "Product agent",
+      "owner": "C04",
+      "model": true,
+      "prepares": "The eval results and edge-case summary for the brief",
+      "can": "Reads eval results",
+      "writes": "drafts"
+    },
+    {
+      "id": "A04",
+      "name": "Evals agent",
+      "owner": "C05",
+      "model": true,
+      "prepares": "The open-weight evidence and the gate scorecard",
+      "can": "Reads eval results and the model registry. Cannot change routing, which only a reviewed pull request can",
+      "writes": "none"
+    },
+    {
+      "id": "A05",
+      "name": "Growth agent",
+      "owner": "C06",
+      "model": true,
+      "prepares": "The pipeline view, the note and three next best actions",
+      "can": "Reads the sample pipeline",
+      "writes": "drafts"
+    },
+    {
+      "id": "A06",
+      "name": "Guard agent",
+      "owner": "C07",
+      "model": true,
+      "prepares": "The guardrails that fired this week, and the open-weight test's data rules",
+      "can": "Reads guard verdicts",
+      "writes": "none"
+    }
+  ]
+}

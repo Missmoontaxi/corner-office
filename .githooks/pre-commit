@@ -8,3 +8,8 @@ gitleaks git --staged --redact --no-banner || {
   echo "Commit blocked: gitleaks found what looks like a secret." >&2
   exit 1
 }
+# Blocks any commit whose staged text names a private term. The terms live outside the repo, see scripts/confidential.mjs.
+node scripts/confidential.mjs --staged || {
+  echo "Commit blocked: the confidentiality scan found a denylisted term." >&2
+  exit 1
+}
