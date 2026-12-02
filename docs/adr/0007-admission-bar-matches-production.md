@@ -25,3 +25,9 @@ Lowering the bar to 7 right after a 7 came in would read as moving the goalposts
 - Every admission run costs production's ten briefs and their judging on top of the candidate's, about $0.25 more in briefs.
 - A single run is within a case or two of the truth, since one case moved between runs on both models. A tie or a 1-case gap is worth a second run before a decision.
 - The judges are still uncalibrated against Paula's labels, and Sonnet and Sol disagreed on six of Gemini's must-pass verdicts in the rerun. Calibration comes before any candidate is admitted on a close margin.
+
+## Note, Wed 2026-12-02. Shown on trial, not admitted
+
+Paula chose to show Gemini to visitors without admitting it. `lib/engine/policy/trial.yaml` lists candidates on trial, with the settings they run at and their latest admission verdict. The morning precompute writes the same day's brief on each one, beside Compare's run, and a failed or unsafe run never blocks the brief. Compare shows it in a narrow, muted third column labeled On trial, with its own cost, time, words and code checks, and the verdict under its card (6 of 10 against production's 8). Gemini also gets a model card in the Engine Room.
+
+Admission still decides everything that matters. A model on trial never serves a route, never runs in Live Compare, and never takes the backup's place. Clearing this bar is what moves it from the On trial column into Compare proper. The trial run adds about $0.012 to each morning.
