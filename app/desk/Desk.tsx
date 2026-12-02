@@ -27,8 +27,6 @@ const art = (w: number, ext: string, v: View = "country") => `/art/office-phone-
 // The whole painting for desktops and landscape tablets, 2960 by 1648.
 const wideArt = (v: View = "country") => `/art/office-wide-${manifest.version}${suffix(v)}.webp`;
 const WIDE_ART = wideArt();
-// The title row is 8 points of padding plus one 44-point row. The byline sits below it.
-const TITLE_ROW_BOTTOM = 8 + MIN_HIT;
 
 type Tab = "brief" | "ask" | "calendar" | "kpis" | "compare";
 type Open = null | { kind: "monitor"; tab: Tab } | { kind: "engine" } | { kind: "list" } | { kind: "coffee" } | { kind: "art"; id: string };
@@ -290,37 +288,30 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
         ) : null}
       </div>
 
-      {/* The title row, then one line that says what this is and who built it, so a first-time visitor knows
-          before tapping anything. Phones get the short version so it stays on one line. On a tall phone the
-          painting sits lower than the top bar, so the line centers in the gap between the title row and the
-          painting's top edge rather than hugging the title. */}
-      <header className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent px-4 pt-2" style={{ height: TOP_BAR_HEIGHT }}>
-        <div className="flex items-center justify-between">
-          <h1 className={`${headlineFont.className} text-2xl font-bold tracking-tight drop-shadow`}>Corner Office</h1>
-          {/* Phones have no room in this row, so there the switch sits at the top of What's on the desk. */}
-          {wide ? <WindowViewSwitch view={view} onChange={chooseView} className="ml-auto mr-2" /> : null}
-          <button type="button" onClick={() => go({ kind: "list" })} className="min-h-11 rounded-full bg-white/10 px-4 text-sm font-medium backdrop-blur hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-sky-300">
-            What’s on the desk
-          </button>
+      {/* The title and the line under it, with the window view switch top right. On a tall phone the painting
+          sits lower than the top bar, so the block centers in the gap above the painting rather than hugging the
+          top edge. Paula's wording for the line, Wed 12/2. */}
+      <header
+        className="absolute inset-x-0 top-0 flex flex-col justify-center bg-gradient-to-b from-black/75 via-black/40 to-transparent px-4 sm:px-6"
+        style={{ height: wide ? TOP_BAR_HEIGHT : Math.max(l.scene.top, TOP_BAR_HEIGHT) }}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <h1 className={`${headlineFont.className} min-w-0 text-[2.1rem] leading-none font-bold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-[2.6rem]`}>Corner Office</h1>
+          <WindowViewSwitch view={view} onChange={chooseView} className="shrink-0" />
         </div>
-        <p
-          className={`truncate text-[0.72rem] leading-tight text-white/80 drop-shadow ${wide ? "" : "pointer-events-none absolute inset-x-4"}`}
-          style={wide ? undefined : { top: TITLE_ROW_BOTTOM, lineHeight: `${Math.max(l.scene.top, TOP_BAR_HEIGHT) - TITLE_ROW_BOTTOM}px` }}
-        >
-          <span className="sm:hidden">An AI chief of staff demo by Paula McMahon</span>
-          <span className="hidden sm:inline">A working AI chief of staff for <CareBirdLink />, a made-up company. Built by Paula McMahon.</span>
-        </p>
+        <p className="-mt-1 text-[0.8rem] leading-tight tracking-wide text-amber-100/85 drop-shadow sm:text-sm">An interactive AI demo by Paula McMahon</p>
       </header>
 
       {/* The dock sits below the painting, near the thumb, with the phone's bottom inset added under it. On a
           screen too short for that, it sits on the painted desk-front band instead. */}
       <nav
         aria-label="Desk"
-        className={`absolute inset-x-0 flex justify-center gap-2 px-4 ${l.dockMode === "below" ? "bottom-0 items-start pt-3 pb-[env(safe-area-inset-bottom)]" : "items-center bg-gradient-to-t from-black/70 to-transparent"}`}
+        className={`absolute inset-x-0 flex justify-center gap-1.5 px-3 max-[380px]:gap-1 max-[380px]:px-2 sm:gap-2 sm:px-4 ${l.dockMode === "below" ? "bottom-0 items-start pt-3 pb-[env(safe-area-inset-bottom)]" : "items-center bg-gradient-to-t from-black/70 to-transparent"}`}
         style={l.dockMode === "below" ? { height: `calc(${l.dock.height}px + env(safe-area-inset-bottom, 0px))` } : { top: l.dock.top, height: l.dock.height }}
       >
         <DockButton onClick={() => go({ kind: "monitor", tab: "brief" })}>Today’s Brief</DockButton>
         <DockButton onClick={() => go({ kind: "engine" })}>Engine Room</DockButton>
+        <DockButton onClick={() => go({ kind: "list" })}>What’s on the desk</DockButton>
       </nav>
 
       <Dialog open={open?.kind === "monitor"} onClose={close} label="Monitor" className="h-[100dvh] w-[100vw] sm:h-[92dvh] sm:w-[min(760px,96vw)] sm:rounded-2xl">
@@ -357,12 +348,6 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
 
       <Dialog open={open?.kind === "list"} onClose={close} label="What's on the desk" className="h-[100dvh] w-[100vw] sm:h-auto sm:max-h-[92dvh] sm:w-[min(520px,96vw)] sm:rounded-2xl">
         <Frame title="What's on the desk" onClose={close} honesty={data.honesty}>
-          {wide ? null : (
-            <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-              <span className="font-medium">Window view</span>
-              <WindowViewSwitch view={view} onChange={chooseView} />
-            </div>
-          )}
           <ul className="divide-y divide-white/10 text-sm">
             {Object.entries(ACTIONS)
               .filter(([id]) => id !== "mouse")
@@ -415,10 +400,10 @@ function useWindowView(): [View, (v: View) => void] {
 // A native two-option radio group, so Tab reaches it once and the arrow keys move between the options.
 function WindowViewSwitch({ view, onChange, className = "" }: { view: View; onChange: (v: View) => void; className?: string }) {
   return (
-    <fieldset className={`flex rounded-full bg-white/10 p-0.5 text-sm backdrop-blur ${className}`}>
+    <fieldset className={`flex rounded-full bg-white/10 p-0.5 text-[0.8rem] backdrop-blur sm:text-sm ${className}`}>
       <legend className="sr-only">Window view</legend>
       {(["country", "city"] as const).map((v) => (
-        <label key={v} className={`relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-3 font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300 ${view === v ? "bg-white/25" : "text-white/70 hover:bg-white/10"}`}>
+        <label key={v} className={`relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-2.5 font-medium sm:px-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300 ${view === v ? "bg-white/25" : "text-white/70 hover:bg-white/10"}`}>
           <input type="radio" name="window-view" value={v} checked={view === v} onChange={() => onChange(v)} className="sr-only" />
           {v === "country" ? "Country" : "City"}
         </label>
@@ -429,7 +414,7 @@ function WindowViewSwitch({ view, onChange, className = "" }: { view: View; onCh
 
 function DockButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className="min-h-11 rounded-full bg-white/15 px-4 text-sm font-medium backdrop-blur hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-sky-300">
+    <button type="button" onClick={onClick} className="min-h-11 rounded-full bg-white/15 px-3 text-[0.8rem] font-medium whitespace-nowrap max-[380px]:px-2.5 max-[380px]:text-[0.75rem] backdrop-blur hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-sky-300 sm:px-4 sm:text-sm">
       {children}
     </button>
   );

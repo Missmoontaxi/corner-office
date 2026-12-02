@@ -1,20 +1,29 @@
 // The Country and City window view (issue #22, draft). The City image lies exactly over the Country one, the
-// choice is remembered in a browser cookie, and nothing spills past the screen at phone or desktop sizes.
+// choice is remembered in a browser cookie, and nothing spills past the screen at phone or desktop sizes. The
+// switch sits top right on every screen (Paula, Wed 12/2), and the three dock buttons fit on the narrowest phone.
 import { expect, test } from "@playwright/test";
 
 const shown = (page: import("@playwright/test").Page) =>
   page.getByTestId("city-art").evaluate((el) => Number(getComputedStyle(el).opacity));
 
-for (const [width, height, where] of [
-  [360, 640, "list"],
-  [375, 548, "list"],
-  [1280, 720, "header"],
+for (const [width, height] of [
+  [360, 640],
+  [375, 548],
+  [1280, 720],
 ] as const) {
   test(`${width}x${height} switches to City and remembers it`, async ({ page, context }) => {
     await page.setViewportSize({ width, height });
     await page.goto("/");
     await page.getByRole("button", { name: /What.s on the desk/ }).waitFor();
-    if (where === "list") await page.getByRole("button", { name: /What.s on the desk/ }).click();
+    const header = await page.getByRole("banner").boundingBox();
+    const toggle = await page.getByRole("group", { name: "Window view" }).boundingBox();
+    expect(toggle!.y + toggle!.height).toBeLessThanOrEqual(header!.y + header!.height);
+    expect(toggle!.x + toggle!.width).toBeGreaterThan(width - 40);
+    for (const b of await page.getByRole("navigation", { name: "Desk" }).getByRole("button").all()) {
+      const box = (await b.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
     await page.getByRole("radio", { name: "City" }).check({ force: true });
     await expect.poll(() => shown(page)).toBe(1);
 
@@ -27,7 +36,6 @@ for (const [width, height, where] of [
     const cookies = await context.cookies();
     expect(cookies.find((c) => c.name === "co_view")?.value).toBe("city");
 
-    if (where === "list") await page.keyboard.press("Escape");
     const sideways = await page.evaluate(() => [document.documentElement.scrollWidth - innerWidth, ...[...document.querySelectorAll("*")].map((e) => e.scrollLeft)]);
     expect(Math.max(...sideways)).toBe(0);
 
