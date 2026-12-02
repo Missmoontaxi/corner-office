@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { COFFEE, DEEP_LINK_NAMES, coffeeComparison, dollars, modelName, parseOpenMeteo, parseWeather, plainDay, plainReceipt, twelveHour } from "./shared";
+import { COFFEE, DEEP_LINK_NAMES, coffeeComparison, dollars, modelName, parseOpenMeteo, parseWeather, plainDay, plainReceipt, trialVerdict, twelveHour } from "./shared";
 
 const cup = COFFEE.pricePerPound / COFFEE.cupsPerPound;
 
@@ -93,5 +93,18 @@ describe("plain receipt", () => {
   it("uses plain words with no colons or dashes", () => {
     const p = plainReceipt(base, "this brief");
     for (const line of [p.used, p.why, p.cost, ...p.safety]) expect(line).not.toMatch(/[:–—]/);
+  });
+});
+
+describe("On trial verdict", () => {
+  it("states both counts with no dashes or colons", () => {
+    const line = trialVerdict({ cases: 10, candidate: 6, production: 8 });
+    expect(line).toContain("6 of 10");
+    expect(line).toContain("production's 8");
+    expect(line).not.toMatch(/[–—:]/);
+  });
+
+  it("names Gemini by maker", () => {
+    expect(modelName("gemini-3.8-flash")).toBe("Gemini 3.8 Flash from Google");
   });
 });

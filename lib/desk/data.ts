@@ -8,6 +8,7 @@ import { loadVerdicts, untrustedItems, verdictKey } from "@/lib/engine/guard/scr
 import { policy } from "@/lib/engine/policy";
 import type { Snapshot } from "@/lib/engine/snapshot";
 import { loadShowDay } from "@/lib/engine/sources/seed";
+import { trialPolicy } from "@/lib/engine/trial";
 
 const ROOT = process.cwd();
 // Every desk page reads these files once, at build time, so the bundler need not trace the path.
@@ -27,12 +28,13 @@ const JOBS: Record<string, { primary: string; fallback: string }> = {
 // model it does not cover says so rather than showing a projection as a result.
 function modelCards(scorecard: Scorecard | null, briefs: { model: string; costMicroUsd: number; runAt: string }[]) {
   const { models, routing } = policy();
+  const onTrial = trialPolicy().models;
   const brief = models.aliases["text.brief"];
   const judge = routing.tasks["judge.ci"]?.judge_for ?? {};
   const order = (id: string) => (id === brief?.primary ? 0 : id === brief?.fallback ? 1 : 2);
   return Object.entries(models.models)
-    // Candidates stay off the cards until the Model drawer (issue #46) gives them their own.
-    .filter(([, m]) => !m.roles?.includes("candidate"))
+    // A candidate gets a card once it is on trial (trial.yaml). The rest stay off until they are.
+    .filter(([id, m]) => !m.roles?.includes("candidate") || onTrial[id])
     .sort(([a], [b]) => order(a) - order(b))
     .map(([id, m]) => {
       // Jobs it leads come before jobs it backs up, in the order JOBS lists them.
@@ -43,6 +45,7 @@ function modelCards(scorecard: Scorecard | null, briefs: { model: string; costMi
       ];
       // The CI judge for each vendor's briefs, so the card can say whose briefs this model grades.
       for (const [vendor, j] of Object.entries(judge)) if (j === id) jobs.push(`Judges ${vendor === "openai" ? "OpenAI" : "Anthropic"} briefs in evals`);
+      if (onTrial[id]) jobs.push("On trial for the morning brief. Shown in Compare, never serves Alex");
       const today = briefs.find((b) => b.model === id);
       return { id, vendor: m.vendor, priceIn: m.in, priceOut: m.out, jobs, briefToday: today ?? null, score: scorecard?.models.find((s) => s.model === id) ?? null };
     });
@@ -80,6 +83,22 @@ export function loadDesk(snapshot: Snapshot | null = null) {
     { brief: BriefV1.parse(recorded.brief), receipt: Receipt.parse(recorded.receipt), checks: recorded.checks },
     ...compareSides.map((c) => ({ brief: BriefV1.parse(c.brief), receipt: Receipt.parse(c.receipt), checks: c.checks })),
   ];
+  // Models on trial, shown in Compare's narrow third column with their latest admission verdict. From the
+  // snapshot when the morning run produced them, else the committed recording. A model no longer in trial.yaml
+  // drops out at once.
+  const onTrial = trialPolicy().models;
+  const trialFile = path.join(ROOT, "recordings", "brief-trial-show-day.json");
+  const trialSides = snapshot?.trial?.length
+    ? snapshot.trial
+    : fs.existsSync(trialFile)
+    ? readJson<{ sides: { brief: unknown; receipt: unknown; checks: Record<string, Check> }[] }>("recordings", "brief-trial-show-day.json").sides
+    : [];
+  const trial = trialSides
+    .map((c) => ({ brief: BriefV1.parse(c.brief), receipt: Receipt.parse(c.receipt), checks: c.checks }))
+    .flatMap((side) => {
+      const t = onTrial[side.receipt.route.model];
+      return t ? [{ ...side, verdict: t.verdict }] : [];
+    });
   const scorecardFile = path.join(ROOT, "recordings", "scorecard.json");
   const scorecard = fs.existsSync(scorecardFile) ? readJson<Scorecard>("recordings", "scorecard.json") : null;
 
@@ -110,7 +129,8 @@ export function loadDesk(snapshot: Snapshot | null = null) {
     replay: replay && { recordedAt: replay.recordedAt, modelFlaggedIt: replay.modelFlaggedIt, filterStripped: replay.filterStripped, addressReachedPage: replay.addressReachedPage, model: Receipt.parse(replay.receipt).route.model },
     scorecard,
     compare,
-    models: modelCards(scorecard, compare.map((c) => ({ model: c.receipt.route.model, costMicroUsd: c.receipt.costMicroUsd, runAt: c.receipt.runAt }))),
+    trial,
+    models: modelCards(scorecard, [...compare, ...trial].map((c) => ({ model: c.receipt.route.model, costMicroUsd: c.receipt.costMicroUsd, runAt: c.receipt.runAt }))),
     asks,
     buildersCalls,
     // What this morning's precomputed AI cost, at list price: the brief plus every prompt-key answer.

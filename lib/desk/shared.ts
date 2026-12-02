@@ -124,8 +124,15 @@ const MODEL_NAMES: Record<string, string> = {
   "claude-sonnet-5-5": "Claude Sonnet 5.5 from Anthropic",
   "claude-haiku-5-5": "Claude Haiku 5.5 from Anthropic",
   "claude-opus-5-5": "Claude Opus 5.5 from Anthropic",
+  "gemini-3.8-flash": "Gemini 3.8 Flash from Google",
 };
 export const modelName = (id: string) => MODEL_NAMES[id] ?? id;
+
+// The verdict under an On trial card in Compare, from trial.yaml. Counts of the five must-pass rows on the same
+// admission run, graded by the judge both models share.
+export type TrialVerdict = { cases: number; candidate: number; production: number };
+export const trialVerdict = (v: TrialVerdict) =>
+  `Scored ${v.candidate} of ${v.cases} on the must-pass rows of PM's rubric, against production's ${v.production} on the same run and judge. Shown here, but it does not serve Alex until it matches production.`;
 
 // Why each kind of job goes to its model. text.brief is ADR 0005.
 const WHY: Record<string, string> = {

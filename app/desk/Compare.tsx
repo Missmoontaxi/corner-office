@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { DeskData } from "@/lib/desk/data";
-import { modelName, plainDay, twelveHour } from "@/lib/desk/shared";
+import { modelName, plainDay, trialVerdict, twelveHour, type TrialVerdict } from "@/lib/desk/shared";
 import { REFUSED, compareConfirm, compareDone, compareShort, runs, sideFailed } from "@/lib/live/copy";
 import { headlineFont } from "../fonts";
 
@@ -152,6 +152,8 @@ export function CompareView({ data }: { data: DeskData }) {
     return null;
   });
   const anyLive = Object.values(lc.live).some((l) => l.status === "ok");
+  // Models on trial sit in a narrow, muted column after the two admitted ones. They never run live.
+  const trial = data.trial;
   const [prod, ...rest] = sides as [Side, ...Side[]];
   const rows: [string, (s: Side) => string][] = [
     ["Cost at list price", (s) => usd(s.receipt.costMicroUsd)],
@@ -166,6 +168,7 @@ export function CompareView({ data }: { data: DeskData }) {
         The same morning, the same screened material, the same instructions. {modelName(prod.receipt.route.model)} writes Alex&apos;s brief, and{" "}
         {rest.map((s) => modelName(s.receipt.route.model)).join(" and ")} is its backup.{" "}
         {anyLive ? "The briefs marked live just ran." : "Both were written ahead of time, so nothing runs while you read."}
+        {trial.length ? ` ${trial.map((t) => modelName(t.receipt.route.model)).join(" and ")} wrote the same morning on trial, through the same gateway, and has not yet cleared the bar to serve.` : null}
       </p>
 
       <div className="sticky -top-4 z-10 -mx-4 bg-neutral-900/95 px-4 py-2 backdrop-blur">
@@ -173,13 +176,19 @@ export function CompareView({ data }: { data: DeskData }) {
           <caption className="sr-only">Measured by code, the same way for both models</caption>
           <thead>
             <tr className="text-xs text-white/60">
-              <th scope="col" className="w-[38%] py-1 font-normal">
+              <th scope="col" className={`${trial.length ? "w-[28%]" : "w-[38%]"} py-1 font-normal`}>
                 <span className="sr-only">Measure</span>
               </th>
               {sides.map((s, i) => (
                 <th key={i} scope="col" className="py-1 font-semibold text-white">
                   {shortName(s.receipt.route.model)}
                   <span className="block text-[0.65rem] font-normal text-white/50">{i === 0 ? "In production" : "Backup"}</span>
+                </th>
+              ))}
+              {trial.map((t, i) => (
+                <th key={`t${i}`} scope="col" className="w-[20%] border-l border-dashed border-white/15 py-1 pl-2 text-xs font-medium text-white/60">
+                  {shortName(t.receipt.route.model)}
+                  <span className="block text-[0.65rem] font-normal text-white/40">On trial</span>
                 </th>
               ))}
             </tr>
@@ -195,15 +204,23 @@ export function CompareView({ data }: { data: DeskData }) {
                     {value(s)}
                   </td>
                 ))}
+                {trial.map((t, i) => (
+                  <td key={`t${i}`} className="border-l border-dashed border-white/15 py-1 pl-2 text-xs text-white/60 tabular-nums">
+                    {value(t)}
+                  </td>
+                ))}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className={`grid gap-3 ${trial.length ? "sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr]" : "sm:grid-cols-2"}`}>
         {sides.map((s, i) => (
           <BriefCard key={i} side={s} role={i === 0 ? "In production" : "Backup"} note={notes[i]} />
+        ))}
+        {trial.map((t, i) => (
+          <BriefCard key={`t${i}`} side={t} role="On trial" verdict={t.verdict} />
         ))}
       </div>
 
@@ -214,16 +231,20 @@ export function CompareView({ data }: { data: DeskData }) {
   );
 }
 
-function BriefCard({ side, role, note }: { side: Side; role: string; note?: string | null }) {
+function BriefCard({ side, role, note, verdict }: { side: Side; role: string; note?: string | null; verdict?: TrialVerdict }) {
   const b = side.brief;
   return (
-    <article aria-label={`${modelName(side.receipt.route.model)}, ${role}`} className="min-w-0 space-y-3 rounded-xl bg-white/[0.06] p-4 text-sm">
+    <article
+      aria-label={`${modelName(side.receipt.route.model)}, ${role}`}
+      className={`min-w-0 space-y-3 rounded-xl p-4 text-sm ${verdict ? "bg-white/[0.03] text-white/80 border border-dashed border-white/15 sm:col-span-2 lg:col-span-1" : "bg-white/[0.06]"}`}
+    >
       <header>
         <p className="font-semibold">{modelName(side.receipt.route.model)}</p>
         <p className="text-xs text-white/50">
           {role}. {side.receipt.runKind === "live" ? "Ran live" : "Written"} {nyTime(side.receipt.runAt)} New York time.
         </p>
         {note ? <p className="mt-1 text-xs font-medium text-sky-200">{note}</p> : null}
+        {verdict ? <p className="mt-1 text-xs text-amber-100/80">{trialVerdict(verdict)}</p> : null}
       </header>
 
       <section aria-label="Headline" className="rounded-lg bg-gradient-to-br from-amber-200/[0.14] to-white/[0.04] p-3 ring-1 ring-amber-200/20">
