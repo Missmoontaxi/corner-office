@@ -1,7 +1,7 @@
 // The daily precompute, run by Vercel Cron. This is the one GET route that calls models, the documented
 // exception in the threat model. It checks CRON_SECRET in constant time and fails closed without it, respects
-// the kill switch, and takes a once-a-day Redis lock, so a replayed call cannot spend twice. If Redis is down it
-// does not run. A run that fails the promote gate is never published; the previous snapshot stays up and Paula
+// the kill switch, and takes a once-a-day Redis lock, so a replayed call cannot spend twice. A run that crashes
+// before it finishes releases the lock, so it can be rerun the same day. If Redis is down it does not run. A run that fails the promote gate is never published; the previous snapshot stays up and Paula
 // gets a GitHub issue.
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -45,10 +45,11 @@ export async function GET(req: Request) {
   if (!authorized(req.headers.get("authorization"))) return json({ status: "unauthorized" }, 401);
 
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const lock = `cron:precompute:${today}`;
   try {
     if ((await status()).paused) return json({ status: "paused" });
     // 23 hours, so tomorrow's run is free to start a little early.
-    const got = await redis<string | null>(["SET", `cron:precompute:${today}`, new Date().toISOString(), "NX", "EX", 82800]);
+    const got = await redis<string | null>(["SET", lock, new Date().toISOString(), "NX", "EX", 82800]);
     if (got !== "OK") return json({ status: "already_ran", day: today });
   } catch {
     return json({ status: "redis_unavailable" }, 503);
@@ -67,7 +68,10 @@ export async function GET(req: Request) {
     return json({ status: "published", ...summary });
   } catch (e) {
     const detail = e instanceof RunFailed ? e.message : e instanceof Error ? e.message : String(e);
-    await alert(`Precompute failed on ${today}`, `The run did not finish, so yesterday's brief stays up.\n\n${detail}`);
+    // A crash publishes nothing, so free the day for a rerun. A held run keeps its lock, since it finished.
+    const released = await redis(["DEL", lock]).then(() => true, () => false);
+    const rerun = released ? "Running the cron again today retries it." : `The day's lock could not be released, so delete ${lock} in Redis before a rerun.`;
+    await alert(`Precompute failed on ${today}`, `The run did not finish, so yesterday's brief stays up. ${rerun}\n\n${detail}`);
     return json({ status: "failed" }, 500);
   }
 }
