@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { budgets, isOpen, makeToken, newId, runsLeft, verifyToken, type LinkRecord } from "./links";
 
 const SECRET = "x".repeat(40);
@@ -36,5 +36,23 @@ describe("runs left", () => {
   it("is zero when revoked or expired", () => {
     expect(runsLeft({ ...base, revoked: true }, now)).toBe(0);
     expect(isOpen({ ...base, expires: now }, now)).toBe(false);
+  });
+});
+
+describe("reserveLink", () => {
+  it("reserves the worst case of every run in one atomic call, counting the tap once toward the per-minute limit", async () => {
+    vi.resetModules();
+    const calls: unknown[][] = [];
+    vi.doMock("./redis", () => ({ redis: async (cmd: unknown[]) => (calls.push(cmd), 1) }));
+    const { reserveLink: reserve, runWorstCaseMicro } = await import("./links");
+    const r = await reserve("abcdefghij", Date.now(), 2);
+    expect(r).toMatchObject({ ok: true, reserved: 2 * runWorstCaseMicro() });
+    expect(calls).toHaveLength(1);
+    const args = calls[0]!;
+    // EVAL, script, 6 keys, then ARGV. ARGV[1] is the reserve and ARGV[8] the run count.
+    expect(args[0]).toBe("EVAL");
+    expect(args[9]).toBe(2 * runWorstCaseMicro());
+    expect(args[16]).toBe(2);
+    vi.doUnmock("./redis");
   });
 });

@@ -157,7 +157,8 @@ export async function revokeLink(id: string) {
 // ---- Live runs
 
 // Returns the reservation, or a negative code. KEYS link, kill, per-minute counter, velocity bucket, velocity pause,
-// month. ARGV reserve, now, monthly cap, velocity limit, velocity window seconds, pause seconds.
+// month. ARGV reserve, now, monthly cap, velocity limit, velocity window seconds, pause seconds, per-minute limit,
+// runs. One tap counts once toward the per-minute limit, however many runs it reserves.
 const RESERVE = `
 if redis.call("GET", KEYS[2]) == "on" then return -2 end
 if redis.call("EXISTS", KEYS[1]) == 0 then return -3 end
@@ -172,7 +173,7 @@ if tonumber(redis.call("GET", KEYS[4]) or "0") + tonumber(ARGV[1]) > tonumber(AR
 end
 if tonumber(redis.call("GET", KEYS[6]) or "0") + tonumber(ARGV[1]) > tonumber(ARGV[3]) then return -8 end
 redis.call("HINCRBY", KEYS[1], "spent", ARGV[1])
-redis.call("HINCRBY", KEYS[1], "runs", 1)
+redis.call("HINCRBY", KEYS[1], "runs", ARGV[8])
 redis.call("INCR", KEYS[3])
 redis.call("EXPIRE", KEYS[3], 60)
 redis.call("INCRBY", KEYS[4], ARGV[1])
@@ -186,10 +187,11 @@ export type LinkReservation = { ok: true; id: string; month: string; bucket: str
 
 const CODES: Record<number, LinkRefusal> = { [-2]: "paused", [-3]: "unknown", [-4]: "expired", [-5]: "spent", [-6]: "slow_down", [-7]: "busy", [-8]: "capped" };
 
-export async function reserveLink(id: string, now = Date.now()): Promise<LinkReservation> {
+// Reserves the worst case of `runs` runs in one step, so Live Compare gets both runs or neither.
+export async function reserveLink(id: string, now = Date.now(), runs = 1): Promise<LinkReservation> {
   if (process.env.KILL_SWITCH === "on") return { ok: false, reason: "paused" };
   const b = budgets();
-  const reserve = runWorstCaseMicro();
+  const reserve = runWorstCaseMicro() * runs;
   const windowSec = b.velocity.minutes * 60;
   const bucket = `live:velocity:${Math.floor(now / 1000 / windowSec)}`;
   const month = monthKey(new Date(now));
@@ -197,7 +199,7 @@ export async function reserveLink(id: string, now = Date.now()): Promise<LinkRes
     const r = await redis<number>([
       "EVAL", RESERVE, 6,
       key(id), KILL_KEY, `live:rate:${id}`, bucket, "live:velocity:pause", month,
-      reserve, now, micro(b.visitor_monthly_cap), micro(b.velocity.usd), windowSec, b.velocity.pause_minutes * 60, b.links.per_minute,
+      reserve, now, micro(b.visitor_monthly_cap), micro(b.velocity.usd), windowSec, b.velocity.pause_minutes * 60, b.links.per_minute, runs,
     ]);
     if (r < 0) return { ok: false, reason: CODES[r] ?? "unavailable" };
     return { ok: true, id, month, bucket, reserved: reserve };
