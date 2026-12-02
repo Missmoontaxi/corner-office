@@ -1,6 +1,6 @@
 # 0007. A candidate enters Compare by matching production on the same run
 
-*Status: proposed · Date: 2026-12-01 · Decider: Paula McMahon*
+*Status: accepted Tue 2026-12-01 · Date: 2026-12-01 · Decider: Paula McMahon*
 
 ## Context
 
