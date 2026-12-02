@@ -1,16 +1,18 @@
-# Digest evals, admission run (issue #25). The two candidates on every case. Gemini is graded by both named
-# judges, gpt-oss by Sonnet since its maker is OpenAI. Score the result with pnpm eval:admission.
-# Each runs at its own settings. At the brief's (medium effort, 2200 tokens) neither returns a valid brief,
-# measured on C01 Tue 12/1. Gemini thinks past any cap at medium and writes a valid brief at low. gpt-oss needs
-# medium to keep the schema and used about 2500 tokens, so 4000 leaves room (Paula, Tue 12/1).
+# Digest evals, admission run (issue #25). Production and the candidate on every case, so the bar is production's
+# count on the same run with the same judges (lib/engine/policy/admission.yaml). Score with pnpm eval:admission.
+# gpt-6.1-sol, production, runs at the brief's own settings and is graded by Sonnet. Gemini is graded by Sonnet
+# and Sol. Admission counts Sonnet, the judge they share, and reports Sol's verdicts beside it.
+# Gemini thinks past any cap at medium effort and writes a valid brief at low, measured on C01 Tue 12/1 (Paula).
+# gpt-oss-120b scored 2 of 10 on Tue 12/1 (docs/evals/2026-12-01-candidates-admission.md) and is not rerun. Its
+# settings were medium effort and 4000 tokens.
 description: Daily Digest evals, candidates admission run
 prompts: ["{{case_id}}"]
 providers:
   - id: file://provider.ts
+    label: gpt-6.1-sol
+    config: { model: gpt-6.1-sol }
+  - id: file://provider.ts
     label: gemini-3.8-flash
     config: { model: gemini-3.8-flash, effort: low, max_output: 2200 }
-  - id: file://provider.ts
-    label: gpt-oss-120b
-    config: { model: gpt-oss-120b, effort: medium, max_output: 4000 }
 tests: file://loaders/csv-to-assertions.ts
 evaluateOptions: { maxConcurrency: 4 }
