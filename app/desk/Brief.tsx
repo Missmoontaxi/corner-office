@@ -5,7 +5,7 @@ import type { DeskData } from "@/lib/desk/data";
 import { headlineFont } from "../fonts";
 import { useWeather } from "./useWeather";
 import { dollars, modelName, plainDay, plainReceipt, twelveHour } from "@/lib/desk/shared";
-import { linkLine, runs } from "@/lib/live/copy";
+import { REFUSED, linkLine, runs } from "@/lib/live/copy";
 
 const STATUS: Record<string, string> = { green: "bg-emerald-500", yellow: "bg-amber-400", red: "bg-rose-500" };
 const usd = (micro: number) => `$${(micro / 1e6).toFixed(micro < 10_000 ? 4 : 3)}`;
@@ -274,18 +274,7 @@ type LiveState =
   | { phase: "done"; brief: DeskData["brief"]; receipt: DeskData["receipt"]; checks: DeskData["checks"] }
   | { phase: "refused"; why: string };
 
-const REFUSED: Record<string, string> = {
-  paused: "Live runs are paused by the kill switch. This is the recorded run.",
-  capped: "Today's live budget is used up. This is the recorded run.",
-  unavailable: "The live budget can't be checked right now, so nothing ran. This is the recorded run.",
-  failed: "The live run didn't finish. Nothing was lost, and this is the recorded run.",
-  not_allowed: "Live runs are open to personal links only. This is the recorded run.",
-  unknown: "This link isn't recognized, so nothing ran. This is the recorded run.",
-  expired: "This link has ended, so nothing ran. This is the recorded run.",
-  spent: "Your live runs are used up. Thanks for trying them. This is the recorded run.",
-  slow_down: "That was quick. Give it a minute, then try again.",
-  busy: "Lots of live runs just now, so they're paused for a few minutes. This is the recorded run.",
-};
+
 
 
 // The brief, recorded by default. Paula's phone and personal links also get Run it live, which swaps in a fresh

@@ -1,7 +1,9 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { DeskData } from "@/lib/desk/data";
 import { modelName, plainDay, twelveHour } from "@/lib/desk/shared";
+import { REFUSED, compareConfirm, compareDone, compareShort, runs, sideFailed } from "@/lib/live/copy";
 import { headlineFont } from "../fonts";
 
 type Side = DeskData["compare"][number];
@@ -21,11 +23,135 @@ const CHECKS: { key: string; plain: string }[] = [
   { key: "attack", plain: "The planted attack is flagged and its address appears nowhere" },
 ];
 
+type Owner = { owner: boolean; paused?: boolean; unavailable?: boolean; link?: { runsLeft?: number; open?: boolean; unavailable?: boolean } };
+type LiveSide = ({ status: "ok" } & Side) | { status: "failed" };
+type Phase = "idle" | "confirm" | "running" | "done" | "refused";
+
+// Live Compare. One POST reserves both runs, then streams one JSON line per model as it finishes, so the faster
+// brief swaps in first. A refusal comes back as plain JSON before anything runs.
+function useLiveCompare() {
+  const [owner, setOwner] = useState<Owner | null>(null);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [why, setWhy] = useState("");
+  const [live, setLive] = useState<Record<number, LiveSide>>({});
+  const refresh = () =>
+    fetch("/api/owner", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((o: Owner) => setOwner(o))
+      .catch(() => setOwner((o) => o ?? { owner: false }));
+  useEffect(() => {
+    refresh();
+  }, []);
+
+  const refuse = (status: string) => {
+    setWhy(REFUSED[status] ?? REFUSED.failed!);
+    setPhase("refused");
+  };
+  const run = async () => {
+    setPhase("running");
+    setLive({});
+    try {
+      const r = await fetch("/api/live/compare", { method: "POST" });
+      if (!r.headers.get("content-type")?.includes("ndjson") || !r.body) {
+        refuse(((await r.json().catch(() => ({}))) as { status?: string }).status ?? "failed");
+      } else {
+        const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+        let buf = "";
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += value;
+          const lines = buf.split("\n");
+          buf = lines.pop() ?? "";
+          for (const line of lines.filter(Boolean)) {
+            const msg = JSON.parse(line) as { index?: number; status: string } & Partial<Side>;
+            if (msg.index === undefined) continue;
+            const side: LiveSide = msg.status === "ok" ? { status: "ok", brief: msg.brief!, receipt: msg.receipt!, checks: msg.checks! } : { status: "failed" };
+            setLive((l) => ({ ...l, [msg.index!]: side }));
+          }
+        }
+        setPhase("done");
+      }
+    } catch {
+      refuse("failed");
+    }
+    refresh();
+  };
+  return { owner, phase, setPhase, why, live, run };
+}
+
+function LiveBar({ lc }: { lc: ReturnType<typeof useLiveCompare> }) {
+  const { owner, phase, setPhase, why, run, live } = lc;
+  const ran = Object.values(live).filter((l) => l.status === "ok").length;
+  const link = owner?.link;
+  if (!owner?.owner && !link) return null;
+  const left = link?.runsLeft ?? 0;
+  const canRun = owner?.owner || (link && !link.unavailable && link.open);
+  const short = !owner?.owner && left < 2;
+  const message =
+    phase === "running"
+      ? "Running both models live now. Each brief swaps in as it finishes, within a minute."
+      : phase === "confirm"
+        ? compareConfirm(left)
+        : phase === "refused"
+          ? why
+          : phase === "done"
+            ? `${compareDone(ran)}${link ? ` ${runs(left)}.` : ""}`
+            : owner?.paused
+              ? "Live runs are paused."
+              : short && link?.open
+                ? compareShort(left)
+                : "Run the same morning on both models live, side by side.";
+  const button = "min-h-11 rounded-full px-4 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-sky-100 disabled:opacity-50";
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-300/30 bg-sky-300/[0.06] px-4 py-2 text-sm">
+      <span className="text-white/70" aria-live="polite">
+        {message}
+      </span>
+      {canRun ? (
+        phase === "confirm" ? (
+          <span className="flex gap-2">
+            <button type="button" onClick={() => setPhase("idle")} className={`${button} border border-white/30 text-white/80`}>
+              Not now
+            </button>
+            <button type="button" onClick={run} className={`${button} bg-sky-300 text-neutral-950`}>
+              Run both
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            onClick={owner?.owner ? run : () => setPhase("confirm")}
+            disabled={phase === "running" || !!owner?.paused || short}
+            className={`${button} bg-sky-300 text-neutral-950`}
+          >
+            {phase === "running" ? "Running\u2026" : "Run both live"}
+          </button>
+        )
+      ) : null}
+    </div>
+  );
+}
+
 // The same morning through two models. The strip on top holds what code measures the same way for every model,
-// so it reads as a fair comparison. The briefs sit side by side on wider screens and stack on phones.
+// so it reads as a fair comparison. The briefs sit side by side on wider screens and stack on phones. With
+// Live Compare, a side that ran live swaps in, and a side that did not finish keeps its recorded brief.
 export function CompareView({ data }: { data: DeskData }) {
-  const sides = data.compare;
-  if (sides.length < 2) return <p className="text-sm text-white/70">Compare needs a second model&apos;s brief, and none is recorded yet.</p>;
+  const lc = useLiveCompare();
+  const recorded = data.compare;
+  if (recorded.length < 2) return <p className="text-sm text-white/70">Compare needs a second model&apos;s brief, and none is recorded yet.</p>;
+  const sides = recorded.map((s, i) => {
+    const l = lc.live[i];
+    return l?.status === "ok" ? { brief: l.brief, receipt: l.receipt, checks: l.checks } : s;
+  });
+  const notes = recorded.map((s, i) => {
+    const l = lc.live[i];
+    if (l?.status === "ok") return "Ran live just now.";
+    if (l?.status === "failed" || (lc.phase === "done" && !l)) return sideFailed(shortName(s.receipt.route.model));
+    if (lc.phase === "running") return "Running live\u2026";
+    return null;
+  });
+  const anyLive = Object.values(lc.live).some((l) => l.status === "ok");
   const [prod, ...rest] = sides as [Side, ...Side[]];
   const rows: [string, (s: Side) => string][] = [
     ["Cost at list price", (s) => usd(s.receipt.costMicroUsd)],
@@ -35,9 +161,11 @@ export function CompareView({ data }: { data: DeskData }) {
   ];
   return (
     <div className="space-y-4">
+      <LiveBar lc={lc} />
       <p className="text-sm text-white/75">
         The same morning, the same screened material, the same instructions. {modelName(prod.receipt.route.model)} writes Alex&apos;s brief, and{" "}
-        {rest.map((s) => modelName(s.receipt.route.model)).join(" and ")} is its backup. Both were written ahead of time, so nothing runs while you read.
+        {rest.map((s) => modelName(s.receipt.route.model)).join(" and ")} is its backup.{" "}
+        {anyLive ? "The briefs marked live just ran." : "Both were written ahead of time, so nothing runs while you read."}
       </p>
 
       <div className="sticky -top-4 z-10 -mx-4 bg-neutral-900/95 px-4 py-2 backdrop-blur">
@@ -75,7 +203,7 @@ export function CompareView({ data }: { data: DeskData }) {
 
       <div className="grid gap-3 sm:grid-cols-2">
         {sides.map((s, i) => (
-          <BriefCard key={i} side={s} role={i === 0 ? "In production" : "Backup"} />
+          <BriefCard key={i} side={s} role={i === 0 ? "In production" : "Backup"} note={notes[i]} />
         ))}
       </div>
 
@@ -86,15 +214,16 @@ export function CompareView({ data }: { data: DeskData }) {
   );
 }
 
-function BriefCard({ side, role }: { side: Side; role: string }) {
+function BriefCard({ side, role, note }: { side: Side; role: string; note?: string | null }) {
   const b = side.brief;
   return (
     <article aria-label={`${modelName(side.receipt.route.model)}, ${role}`} className="min-w-0 space-y-3 rounded-xl bg-white/[0.06] p-4 text-sm">
       <header>
         <p className="font-semibold">{modelName(side.receipt.route.model)}</p>
         <p className="text-xs text-white/50">
-          {role}. Written {nyTime(side.receipt.runAt)} New York time.
+          {role}. {side.receipt.runKind === "live" ? "Ran live" : "Written"} {nyTime(side.receipt.runAt)} New York time.
         </p>
+        {note ? <p className="mt-1 text-xs font-medium text-sky-200">{note}</p> : null}
       </header>
 
       <section aria-label="Headline" className="rounded-lg bg-gradient-to-br from-amber-200/[0.14] to-white/[0.04] p-3 ring-1 ring-amber-200/20">
