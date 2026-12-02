@@ -293,7 +293,7 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
           top edge. Paula's wording for the line, Wed 12/2. */}
       <header
         className="absolute inset-x-0 top-0 flex flex-col justify-center bg-gradient-to-b from-black/75 via-black/40 to-transparent px-4 sm:px-6"
-        style={{ height: wide ? TOP_BAR_HEIGHT : Math.max(l.scene.top, TOP_BAR_HEIGHT) }}
+        style={{ height: wide ? l.topBar.height : Math.max(l.scene.top, TOP_BAR_HEIGHT) }}
       >
         <div className="flex items-center justify-between gap-3">
           <h1 className={`${headlineFont.className} min-w-0 text-[2.1rem] leading-none font-bold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-[2.6rem]`}>Corner Office</h1>
