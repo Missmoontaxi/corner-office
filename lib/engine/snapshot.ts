@@ -20,6 +20,9 @@ export const Snapshot = z.object({
   // The same day pinned to the brief's fallback model, for Compare. Absent on snapshots from before 11/18, or
   // when that run failed, and then Compare shows the committed recording.
   compare: z.array(BriefSide).optional(),
+  // Models on trial (lib/engine/policy/trial.yaml) on the same day, shown in Compare's narrow On trial column.
+  // Absent before 12/2 or when every trial run failed, and then the column shows the committed recording.
+  trial: z.array(BriefSide).optional(),
   asks: z.array(z.object({ key: z.number(), question: z.string(), answer: AskV1, checks: z.record(z.string(), Check), receipt: Receipt })),
   gate: z.object({ passed: z.literal(true), results: z.array(z.object({ id: z.string(), passed: z.boolean(), detail: z.string() })) }),
 });

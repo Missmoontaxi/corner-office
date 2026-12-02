@@ -1,0 +1,20 @@
+# Candidates on trial. Each one is shown on Compare in its own narrow "On trial" column, from a recorded morning
+# run, beside the two admitted models. Visitors read it but never run it live, and it never serves a route. Being
+# admitted (lib/engine/policy/admission.yaml, ADR 0007) is what adds a full column and live runs. Paula approves
+# every change to this file (Wed 12/2).
+version: 2026-12-02.1
+models:
+  gemini-3.8-flash:
+    # Gemini thinks past any cap at medium effort and writes a valid brief at low (measured Tue 12/1).
+    effort: low
+    max_output: 2200
+    # The latest admission run, shown under its column. Counts of the five must-pass rows on the same run, graded
+    # by the judge both models share.
+    verdict:
+      date: 2026-12-01
+      cases: 10
+      candidate: 6
+      production: 8
+      production_model: gpt-6.1-sol
+      judge: claude-sonnet-5-5
+      writeup: docs/evals/2026-12-01-admission-rerun.md
