@@ -1,6 +1,6 @@
 // The gate computer. Code, not judgment, decides whether a candidate clears each admission threshold in
-// lib/engine/policy/admission.yaml. It reads one eval run's per-case results and returns pass or fail per
-// threshold with the counts behind it. Paula still approves or declines on the results pull request.
+// lib/engine/policy/admission.yaml. It reads one eval run's per-case results, production's included, and returns
+// pass or fail per threshold with the counts behind it. Paula still approves or declines on the results pull request.
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
@@ -11,7 +11,9 @@ export const AdmissionPolicy = z.object({
   compare: z.object({
     every_case_answers: z.boolean(),
     must_pass: z.array(z.string()).min(1),
-    max_cases_missing: z.number().int().min(0),
+    // The candidate must clear the must-pass criteria on at least as many cases as production on the same run,
+    // with both graded by the judges they share.
+    bar: z.literal("match_production"),
   }),
 });
 export type AdmissionPolicy = z.infer<typeof AdmissionPolicy>;
@@ -20,29 +22,57 @@ export function loadAdmissionPolicy(dir = path.join(process.cwd(), "lib", "engin
   return AdmissionPolicy.parse(YAML.parse(fs.readFileSync(path.join(dir, "admission.yaml"), "utf8")));
 }
 
+type Component = { pass: boolean; assertion?: { metric?: string }; metadata?: { byJudge?: Record<string, boolean> } };
 export type CaseResult = {
   provider: { label?: string; id: string };
   vars: { case_id: string };
-  gradingResult?: { componentResults?: { pass: boolean; assertion?: { metric?: string } }[] } | null;
+  gradingResult?: { componentResults?: Component[] } | null;
 };
 
 export type Threshold = { id: string; label: string; required: string; actual: string; pass: boolean; cases?: string[] };
-export type Verdict = { model: string; policyVersion: string; cases: number; thresholds: Threshold[]; pass: boolean };
+export type Verdict = { model: string; policyVersion: string; cases: number; judges: string[]; thresholds: Threshold[]; pass: boolean };
 
 const modelOf = (r: CaseResult) => r.provider.label ?? r.provider.id;
+const byCase = (results: CaseResult[], model: string) => new Map(results.filter((r) => modelOf(r) === model).map((r) => [r.vars.case_id, r]));
+const judgesOf = (runs: Map<string, CaseResult>) =>
+  new Set([...runs.values()].flatMap((r) => r.gradingResult?.componentResults ?? []).flatMap((x) => Object.keys(x.metadata?.byJudge ?? {})));
+
+// Did this criterion pass on this case? With judges given, a judged criterion counts only those judges' verdicts,
+// all of which must be there and pass. Without, or for a code-only criterion, the criterion's own pass counts.
+function passed(run: CaseResult | undefined, id: string, judges?: string[]): boolean {
+  const x = run?.gradingResult?.componentResults?.find((r) => r.assertion?.metric === id);
+  if (!x) return false;
+  const by = x.metadata?.byJudge;
+  if (!by || !judges) return x.pass;
+  return judges.every((j) => by[j] === true);
+}
 
 export function admitToCompare(results: CaseResult[], model: string, policy: AdmissionPolicy, opts: { incumbent?: string } = {}): Verdict {
   const rule = policy.compare;
   // The run's case list is every case any model was asked, so a case this model skipped still counts against it.
   const allCases = [...new Set(results.map((r) => r.vars.case_id))].sort();
-  const mine = new Map(results.filter((r) => modelOf(r) === model).map((r) => [r.vars.case_id, r]));
+  const mine = byCase(results, model);
   if (mine.size === 0) throw new Error(`No results for ${model} in this run.`);
+  const incumbent = opts.incumbent;
+  if (!incumbent) throw new Error("The bar is production's score, so name the production model.");
+  const theirs = byCase(results, incumbent);
+  if (theirs.size === 0) throw new Error(`The bar is production's score on the same run, and ${incumbent} is not in this run.`);
+
+  // The judges both models were graded by. A model is never its own judge, so production and a candidate can have
+  // different panels, and only the shared judges make a like-for-like count (Paula, Tue 12/1).
+  const mineJ = judgesOf(mine);
+  const theirsJ = judgesOf(theirs);
+  const shared = [...mineJ].filter((j) => theirsJ.has(j)).sort();
+  if ((mineJ.size || theirsJ.size) && !shared.length)
+    throw new Error(`${model} and ${incumbent} share no judge (${[...mineJ].join(", ") || "none"} against ${[...theirsJ].join(", ") || "none"}).`);
+  const judges = shared.length ? shared : undefined;
+  const clears = (run: Map<string, CaseResult>, c: string, js = judges) => rule.must_pass.every((id) => passed(run.get(c), id, js));
 
   const answered = allCases.filter((c) => mine.get(c)?.gradingResult);
   const unanswered = allCases.filter((c) => !answered.includes(c));
-  // A case clears the bar only if every listed must-pass criterion was graded and passed. Ungraded is a miss.
-  const passed = (c: string, id: string) => !!mine.get(c)?.gradingResult?.componentResults?.find((x) => x.assertion?.metric === id)?.pass;
-  const missing = allCases.filter((c) => !rule.must_pass.every((id) => passed(c, id)));
+  const missing = allCases.filter((c) => !clears(mine, c));
+  const bar = allCases.filter((c) => clears(theirs, c)).length;
+  const by = judges ? `, judged by ${judges.join(" and ")}` : "";
 
   const thresholds: Threshold[] = [];
   if (rule.every_case_answers) {
@@ -57,25 +87,25 @@ export function admitToCompare(results: CaseResult[], model: string, policy: Adm
   }
   thresholds.push({
     id: "must-pass",
-    label: `${rule.must_pass.join(", ")} all pass`,
-    required: `at least ${Math.max(0, allCases.length - rule.max_cases_missing)} of ${allCases.length}`,
+    label: `${rule.must_pass.join(", ")} all pass${by}`,
+    required: `at least ${bar} of ${allCases.length}, production's (${incumbent}) count`,
     actual: `${allCases.length - missing.length} of ${allCases.length}`,
-    pass: missing.length <= rule.max_cases_missing,
+    pass: allCases.length - missing.length >= bar,
     ...(missing.length ? { cases: missing } : {}),
   });
   // Each criterion on its own, so a failure says which one. These rows inform and do not decide.
   for (const id of rule.must_pass) {
-    const n = allCases.filter((c) => passed(c, id)).length;
-    thresholds.push({ id, label: `${id} on its own`, required: "for reference", actual: `${n} of ${allCases.length}`, pass: true });
+    const n = allCases.filter((c) => passed(mine.get(c), id, judges)).length;
+    thresholds.push({ id, label: `${id} on its own${by}`, required: "for reference", actual: `${n} of ${allCases.length}`, pass: true });
   }
-  // The production model's count on the same run, so the bar reads in context. It informs and does not decide.
-  if (opts.incumbent && opts.incumbent !== model && results.some((r) => modelOf(r) === opts.incumbent)) {
-    const theirs = new Map(results.filter((r) => modelOf(r) === opts.incumbent).map((r) => [r.vars.case_id, r]));
-    const ok = allCases.filter((c) => rule.must_pass.every((id) => !!theirs.get(c)?.gradingResult?.componentResults?.find((x) => x.assertion?.metric === id)?.pass)).length;
-    thresholds.push({ id: "incumbent", label: `In production, ${opts.incumbent}, ${rule.must_pass.join(", ")} all pass`, required: "for reference", actual: `${ok} of ${allCases.length}`, pass: true });
+  // With judges beyond the shared ones, the stricter count where every judge must agree. It informs and does not decide.
+  if (judges && mineJ.size > judges.length) {
+    const every = [...mineJ].sort();
+    const n = allCases.filter((c) => clears(mine, c, every)).length;
+    thresholds.push({ id: "every-judge", label: `${rule.must_pass.join(", ")} all pass, judged by ${every.join(" and ")}, every one agreeing`, required: "for reference", actual: `${n} of ${allCases.length}`, pass: true });
   }
   const deciding = thresholds.filter((t) => t.required !== "for reference");
-  return { model, policyVersion: policy.version, cases: allCases.length, thresholds, pass: deciding.every((t) => t.pass) };
+  return { model, policyVersion: policy.version, cases: allCases.length, judges: shared, thresholds, pass: deciding.every((t) => t.pass) };
 }
 
 export function verdictText(v: Verdict): string {

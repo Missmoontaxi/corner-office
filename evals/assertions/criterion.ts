@@ -14,5 +14,6 @@ export async function grade(output: string, context: Ctx) {
 
   const parsed = JSON.parse(output) as { model: string; brief: unknown };
   const r = await gradeCriterion(c, caseRow, BriefV1.parse(parsed.brief), parsed.model);
-  return { pass: r.pass, score: r.pass ? 1 : 0, reason: r.reason };
+  // byJudge rides along in metadata so evals/admission.ts can score on the judges two models share.
+  return { pass: r.pass, score: r.pass ? 1 : 0, reason: r.reason, ...(r.byJudge ? { metadata: { byJudge: r.byJudge } } : {}) };
 }
