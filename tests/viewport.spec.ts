@@ -98,7 +98,7 @@ for (const [width, height, label] of SIZES) {
 }
 
 // The model drawer and Compare, on the narrowest phones and a laptop. Every monitor tab fits without a scroll,
-// nothing in an open dialog spills past the screen, and Compare shows both admitted briefs and the one on trial.
+// nothing in an open dialog spills past the screen, and Compare shows both admitted briefs, with the model on trial in the table only.
 for (const [width, height] of [
   [360, 640],
   [375, 548],
@@ -119,8 +119,8 @@ for (const [width, height] of [
       expect(m.tabs, "every tab fits").toBeLessThanOrEqual(0);
       expect(m.wide, "nothing spills past the screen").toBe(0);
       if (view === "compare") {
-        await expect(dialog.getByRole("article")).toHaveCount(3);
-        await expect(dialog.getByRole("article", { name: /, On trial$/ })).toHaveCount(1);
+        await expect(dialog.getByRole("article")).toHaveCount(2);
+        await expect(dialog.getByRole("columnheader", { name: /On trial/ })).toHaveCount(1);
       }
       else await expect(dialog.getByRole("heading", { name: /^Models, \d+ in the registry$/ })).toBeVisible();
     });

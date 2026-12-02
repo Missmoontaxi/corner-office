@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { DeskData } from "@/lib/desk/data";
-import { modelName, plainDay, trialVerdict, twelveHour, type TrialVerdict } from "@/lib/desk/shared";
+import { modelName, plainDay, trialVerdict, twelveHour } from "@/lib/desk/shared";
 import { REFUSED, compareConfirm, compareDone, compareShort, runs, sideFailed } from "@/lib/live/copy";
 import { headlineFont } from "../fonts";
 
@@ -168,7 +168,7 @@ export function CompareView({ data }: { data: DeskData }) {
         The same morning, the same screened material, the same instructions. {modelName(prod.receipt.route.model)} writes Alex&apos;s brief, and{" "}
         {rest.map((s) => modelName(s.receipt.route.model)).join(" and ")} is its backup.{" "}
         {anyLive ? "The briefs marked live just ran." : "Both were written ahead of time, so nothing runs while you read."}
-        {trial.length ? ` ${trial.map((t) => modelName(t.receipt.route.model)).join(" and ")} wrote the same morning on trial, through the same gateway, and has not yet cleared the bar to serve.` : null}
+        {trial.length ? ` ${trial.map((t) => modelName(t.receipt.route.model)).join(" and ")} wrote the same morning on trial, through the same gateway, and sits in the table only.` : null}
       </p>
 
       <div className="sticky -top-4 z-10 -mx-4 bg-neutral-900/95 px-4 py-2 backdrop-blur">
@@ -215,12 +215,15 @@ export function CompareView({ data }: { data: DeskData }) {
         </table>
       </div>
 
-      <div className={`grid gap-3 ${trial.length ? "sm:grid-cols-2 lg:grid-cols-[1fr_1fr_0.8fr]" : "sm:grid-cols-2"}`}>
+      {trial.map((t, i) => (
+        <p key={i} className="-mt-2 text-xs text-white/55">
+          {shortName(t.receipt.route.model)} is on trial. {trialVerdict(t.verdict)}
+        </p>
+      ))}
+
+      <div className="grid gap-3 sm:grid-cols-2">
         {sides.map((s, i) => (
           <BriefCard key={i} side={s} role={i === 0 ? "In production" : "Backup"} note={notes[i]} />
-        ))}
-        {trial.map((t, i) => (
-          <BriefCard key={`t${i}`} side={t} role="On trial" verdict={t.verdict} />
         ))}
       </div>
 
@@ -231,20 +234,16 @@ export function CompareView({ data }: { data: DeskData }) {
   );
 }
 
-function BriefCard({ side, role, note, verdict }: { side: Side; role: string; note?: string | null; verdict?: TrialVerdict }) {
+function BriefCard({ side, role, note }: { side: Side; role: string; note?: string | null }) {
   const b = side.brief;
   return (
-    <article
-      aria-label={`${modelName(side.receipt.route.model)}, ${role}`}
-      className={`min-w-0 space-y-3 rounded-xl p-4 text-sm ${verdict ? "bg-white/[0.03] text-white/80 border border-dashed border-white/15 sm:col-span-2 lg:col-span-1" : "bg-white/[0.06]"}`}
-    >
+    <article aria-label={`${modelName(side.receipt.route.model)}, ${role}`} className="min-w-0 space-y-3 rounded-xl bg-white/[0.06] p-4 text-sm">
       <header>
         <p className="font-semibold">{modelName(side.receipt.route.model)}</p>
         <p className="text-xs text-white/50">
           {role}. {side.receipt.runKind === "live" ? "Ran live" : "Written"} {nyTime(side.receipt.runAt)} New York time.
         </p>
         {note ? <p className="mt-1 text-xs font-medium text-sky-200">{note}</p> : null}
-        {verdict ? <p className="mt-1 text-xs text-amber-100/80">{trialVerdict(verdict)}</p> : null}
       </header>
 
       <section aria-label="Headline" className="rounded-lg bg-gradient-to-br from-amber-200/[0.14] to-white/[0.04] p-3 ring-1 ring-amber-200/20">
