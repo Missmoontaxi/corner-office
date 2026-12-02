@@ -295,11 +295,13 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
         className="absolute inset-x-0 top-0 flex flex-col justify-center bg-gradient-to-b from-black/75 via-black/40 to-transparent px-4 sm:px-6"
         style={{ height: wide ? l.topBar.height : Math.max(l.scene.top, TOP_BAR_HEIGHT) }}
       >
-        <div className="flex items-center justify-between gap-3">
-          <h1 className={`${headlineFont.className} min-w-0 text-[2.1rem] leading-none font-bold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-[2.6rem]`}>Corner Office</h1>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className={`${headlineFont.className} text-[2.1rem] leading-none font-bold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-[2.6rem]`}>Corner Office</h1>
+            <p className="mt-2 max-w-[13rem] text-[0.8rem] leading-snug tracking-wide text-pretty text-amber-100/85 drop-shadow sm:max-w-none sm:text-sm">An interactive AI demo by Paula McMahon</p>
+          </div>
           <WindowViewSwitch view={view} onChange={chooseView} className="shrink-0" />
         </div>
-        <p className="-mt-1 text-[0.8rem] leading-tight tracking-wide text-amber-100/85 drop-shadow sm:text-sm">An interactive AI demo by Paula McMahon</p>
       </header>
 
       {/* The dock sits below the painting, near the thumb, with the phone's bottom inset added under it. On a
