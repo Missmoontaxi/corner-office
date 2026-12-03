@@ -31,7 +31,8 @@ for (const [width, height] of [
     await expect(scene).toHaveAttribute("alt", /Manhattan skyline/);
     const city = await page.getByTestId("city-art").boundingBox();
     const base = await scene.boundingBox();
-    expect(city).toEqual(base);
+    // Within half a point, since the two images can land a subpixel apart while the browser scales them.
+    for (const k of ["x", "y", "width", "height"] as const) expect(city![k]).toBeCloseTo(base![k], 0);
 
     const cookies = await context.cookies();
     expect(cookies.find((c) => c.name === "co_view")?.value).toBe("city");
