@@ -534,8 +534,9 @@ function Placard({ piece, onShuffle }: { piece: (typeof wall.pieces)[number]; on
       <figcaption className="mx-auto max-w-sm rounded-md bg-[#f7f3ea] p-4 text-sm text-[#1d1b18]">
         <div className="flex items-center justify-between gap-3">
           <p className="text-base font-semibold italic">{piece.title}</p>
-          <button type="button" onClick={onShuffle} className="-my-1 min-h-11 shrink-0 rounded-full border border-black/15 px-3 text-xs font-medium text-[#1d1b18] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-sky-600">
-            Shuffle the wall
+          {/* A small pill that keeps a 44 point tap area through its ::before, so it never crowds the credit line. */}
+          <button type="button" onClick={onShuffle} aria-label="Shuffle the wall" className="relative h-7 shrink-0 rounded-full border border-black/15 px-2.5 text-xs font-medium text-[#1d1b18] before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-sky-600">
+            Shuffle
           </button>
         </div>
         <p>{piece.credit}, {piece.made}</p>
