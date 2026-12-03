@@ -56,3 +56,34 @@ describe("reserveLink", () => {
     vi.doUnmock("./redis");
   });
 });
+
+describe("extendLink", () => {
+  const day = 86_400_000;
+  const stored = (expires: number, revoked = "0") =>
+    ["name", "Test", "tier", "vip", "lens", "enterprise", "view", "city", "envelope", "3000000", "spent", "0", "runs", "0", "created", "1", "expires", String(expires), "revoked", revoked];
+
+  async function withRedis(hash: string[]) {
+    vi.resetModules();
+    const calls: unknown[][] = [];
+    vi.doMock("./redis", () => ({ redis: async (cmd: unknown[]) => (calls.push(cmd), cmd[0] === "HGETALL" ? hash : 1) }));
+    const { extendLink } = await import("./links");
+    return { extendLink, calls };
+  }
+
+  it("moves only the end date of an open link", async () => {
+    const now = 10 * day;
+    const { extendLink, calls } = await withRedis(stored(now + day));
+    const l = await extendLink("abcdefghij", 31, now);
+    expect(l?.expires).toBe(now + 32 * day);
+    expect(calls.at(-1)).toEqual(["HSET", "link:abcdefghij", "expires", String(now + 32 * day)]);
+    vi.doUnmock("./redis");
+  });
+
+  it("leaves revoked and expired links closed", async () => {
+    const now = 10 * day;
+    expect(await (await withRedis(stored(now + day, "1"))).extendLink("abcdefghij", 31, now)).toBeNull();
+    expect(await (await withRedis(stored(now - day))).extendLink("abcdefghij", 31, now)).toBeNull();
+    await expect((await withRedis(stored(now + day))).extendLink("abcdefghij", 0, now)).rejects.toThrow();
+    vi.doUnmock("./redis");
+  });
+});

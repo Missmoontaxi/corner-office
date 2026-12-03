@@ -5,9 +5,10 @@
 //   pnpm link:create --name Sam --tier vip --lens founder [--label "private note"] [--view city|country]
 //   pnpm link:list
 //   pnpm link:revoke <id>
+//   pnpm link:extend <id> --days 31
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
-import { createLink, isOpen, listLinks, mintRoom, revokeLink, runsLeft } from "../lib/live/links";
+import { createLink, extendLink, isOpen, listLinks, mintRoom, revokeLink, runsLeft } from "../lib/live/links";
 
 const ENV = ".env.local";
 const FILE = ".personal-links";
@@ -54,7 +55,23 @@ async function main() {
     if (!(await revokeLink(id))) throw new Error(`No link ${id}.`);
     return console.log(`Revoked ${id}. Its unspent envelope goes back to the cap.`);
   }
-  throw new Error("Usage: pnpm link:secret | link:create | link:list | link:revoke <id>");
+  if (cmd === "extend") {
+    const id = process.argv[3];
+    const days = Number(flag("days"));
+    if (!id || !days) throw new Error("Usage: pnpm link:extend <id> --days 31");
+    const l = await extendLink(id, days);
+    if (!l) throw new Error(`${id} is not an open link. Mint a new one instead.`);
+    // Keep the end date in .personal-links current without printing the line, since it holds the full link.
+    if (fs.existsSync(FILE)) {
+      const lines = fs.readFileSync(FILE, "utf8").split("\n").map((line) => {
+        const f = line.split("\t");
+        return f[0] === id && f.length >= 5 ? [f[0], f[1], f[2], day(l.expires), ...f.slice(4)].join("\t") : line;
+      });
+      fs.writeFileSync(FILE, lines.join("\n"), { mode: 0o600 });
+    }
+    return console.log(`Extended ${id} for ${l.name} to ${day(l.expires)}. The link itself is unchanged.`);
+  }
+  throw new Error("Usage: pnpm link:secret | link:create | link:list | link:revoke <id> | link:extend <id> --days 31");
 }
 
 main().catch((e) => {
