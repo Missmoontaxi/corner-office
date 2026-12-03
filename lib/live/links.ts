@@ -154,6 +154,17 @@ export async function revokeLink(id: string) {
   return true;
 }
 
+// Moves an open link's end date later by whole days. A revoked or expired link stays closed, so a new one is minted
+// instead. The envelope and spend are untouched, so the unspent balance simply stays held against the cap longer.
+export async function extendLink(id: string, days: number, now = Date.now()) {
+  if (!Number.isInteger(days) || days < 1 || days > 90) throw new Error("Extend by 1 to 90 whole days");
+  const l = await getLink(id);
+  if (!l || !isOpen(l, now)) return null;
+  const expires = l.expires + days * 86_400_000;
+  await redis(["HSET", key(id), "expires", String(expires)]);
+  return { ...l, expires };
+}
+
 // ---- Live runs
 
 // Returns the reservation, or a negative code. KEYS link, kill, per-minute counter, velocity bucket, velocity pause,

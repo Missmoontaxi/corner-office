@@ -14,6 +14,7 @@
     "link:create": "tsx --env-file-if-exists=.env.local scripts/links.ts create",
     "link:list": "tsx --env-file-if-exists=.env.local scripts/links.ts list",
     "link:revoke": "tsx --env-file-if-exists=.env.local scripts/links.ts revoke",
+    "link:extend": "tsx --env-file-if-exists=.env.local scripts/links.ts extend",
     "link:secret": "tsx --env-file-if-exists=.env.local scripts/links.ts secret",
     "typecheck": "tsc --noEmit",
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
