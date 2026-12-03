@@ -20,6 +20,7 @@
     "prepare": "git rev-parse --git-dir >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "seed:check": "node scripts/check-seed.mjs",
     "seed:import": "python3 scripts/seed_from_sheet.py",
+    "crm:generate": "tsx scripts/crm-generate.ts",
     "graybox": "node scripts/graybox.mjs ../art/graybox",
     "test:viewport": "playwright test",
     "check:direct": "node scripts/check-direct-models.mjs",
