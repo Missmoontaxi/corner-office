@@ -9,6 +9,8 @@ import manifest from "@/scene/manifest.json";
 export const MIN_HIT = 44;
 // One row of 44-point controls, the one-line byline under it, and a little scrim above and below.
 export const TOP_BAR_HEIGHT = 72;
+// Desktops and landscape tablets give the title and the line under it more room (Paula, Wed 12/2).
+export const WIDE_TOP_BAR_HEIGHT = 92;
 // The dock below the painting. One row of 44-point buttons plus room above and below. The phone's own
 // bottom inset is added in CSS, below this.
 export const DOCK_HEIGHT = 68;
@@ -85,8 +87,9 @@ export function layoutScene(width: number, height: number): SceneLayout {
   const safeShare = (z.safe_frame.y1 - z.safe_frame.y0) / 100;
 
   const frame = frameFor(width, height);
-  const topBar: Rect = { left: 0, top: 0, width, height: TOP_BAR_HEIGHT };
-  const room = height - TOP_BAR_HEIGHT - DOCK_HEIGHT;
+  const barH = frame === "wide" ? WIDE_TOP_BAR_HEIGHT : TOP_BAR_HEIGHT;
+  const topBar: Rect = { left: 0, top: 0, width, height: barH };
+  const room = height - barH - DOCK_HEIGHT;
   const fullH = width * ASPECT;
 
   let scene: Rect;
@@ -96,7 +99,7 @@ export function layoutScene(width: number, height: number): SceneLayout {
     // The whole painting, as large as fits between the top bar and the dock, centered both ways.
     const sceneW = Math.min(width, room / WIDE_ASPECT);
     const sceneH = sceneW * WIDE_ASPECT;
-    scene = { left: (width - sceneW) / 2, top: TOP_BAR_HEIGHT + (room - sceneH) / 2, width: sceneW, height: sceneH };
+    scene = { left: (width - sceneW) / 2, top: barH + (room - sceneH) / 2, width: sceneW, height: sceneH };
     dock = { left: 0, top: height - DOCK_HEIGHT, width, height: DOCK_HEIGHT };
     dockMode = "below";
   } else if (fullH * safeShare <= room) {
