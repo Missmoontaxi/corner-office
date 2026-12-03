@@ -299,10 +299,14 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
           <div className="min-w-0">
             <h1 className={`${headlineFont.className} text-[2.1rem] leading-none font-bold tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)] sm:text-[2.6rem]`}>Corner Office</h1>
             <p className="mt-2 text-[0.8rem] leading-snug tracking-wide text-amber-100/85 drop-shadow sm:text-sm">
-              An interactive AI demo <span className="block text-[0.68rem] tracking-normal text-white/55 sm:inline sm:text-xs">by Paula McMahon</span>
+              An interactive AI demo <span className="hidden text-xs tracking-normal text-white/55 sm:inline">by Paula McMahon</span>
             </p>
           </div>
-          <WindowViewSwitch view={view} onChange={chooseView} className="shrink-0" />
+          {/* On phones the byline sits under the switch, small and muted, so the two sides balance (Paula, Wed 12/2). */}
+          <div className="flex shrink-0 flex-col items-end">
+            <WindowViewSwitch view={view} onChange={chooseView} />
+            <span className="mt-1.5 pr-2 text-[0.62rem] leading-none text-white/50 drop-shadow sm:hidden">by Paula McMahon</span>
+          </div>
         </div>
       </header>
 
@@ -404,10 +408,10 @@ function useWindowView(): [View, (v: View) => void] {
 // A native two-option radio group, so Tab reaches it once and the arrow keys move between the options.
 function WindowViewSwitch({ view, onChange, className = "" }: { view: View; onChange: (v: View) => void; className?: string }) {
   return (
-    <fieldset className={`flex rounded-full bg-white/10 p-0.5 text-[0.8rem] backdrop-blur sm:text-sm ${className}`}>
+    <fieldset className={`flex rounded-full bg-white/10 p-0.5 text-[0.75rem] backdrop-blur sm:text-sm ${className}`}>
       <legend className="sr-only">Window view</legend>
       {(["country", "city"] as const).map((v) => (
-        <label key={v} className={`relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full px-2.5 font-medium sm:px-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300 ${view === v ? "bg-white/25" : "text-white/70 hover:bg-white/10"}`}>
+        <label key={v} className={`relative flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full px-2.5 font-medium before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] sm:min-h-11 sm:px-3 sm:before:hidden has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300 ${view === v ? "bg-white/25" : "text-white/70 hover:bg-white/10"}`}>
           <input type="radio" name="window-view" value={v} checked={view === v} onChange={() => onChange(v)} className="sr-only" />
           {v === "country" ? "Country" : "City"}
         </label>
