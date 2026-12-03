@@ -15,6 +15,7 @@ import { CalendarDoc, KpiDoc } from "./Documents";
 import { EngineRoom } from "./EngineRoom";
 import { readViewCookie, resolveView, VIEW_ALT, viewCookie, type View } from "@/lib/desk/view";
 import { useWeather } from "./useWeather";
+import { hang, WALL_FRAMES, type Hung, type WallFrame, type WallPiece } from "@/lib/desk/wall";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("resize", onChange);
@@ -29,7 +30,7 @@ const wideArt = (v: View = "country") => `/art/office-wide-${manifest.version}${
 const WIDE_ART = wideArt();
 
 type Tab = "brief" | "ask" | "calendar" | "kpis" | "compare";
-type Open = null | { kind: "monitor"; tab: Tab } | { kind: "engine" } | { kind: "list" } | { kind: "coffee" } | { kind: "art"; id: string };
+type Open = null | { kind: "monitor"; tab: Tab } | { kind: "engine" } | { kind: "list" } | { kind: "coffee" } | { kind: "art"; frame: WallFrame };
 
 // What each live object does, in the order "What's on the desk" lists them (Paula's names, Tue 10/27).
 // Anything not listed is set dressing, painted but not a button. The mouse opens the brief too but is not listed.
@@ -40,8 +41,8 @@ const ACTIONS: Record<string, { name: string; label: string; open: Open }> = {
   keyboard: { name: "Keyboard", label: "Ask one of today\u2019s questions", open: { kind: "monitor", tab: "ask" } },
   coffee: { name: "Coffee", label: "What this morning\u2019s AI cost", open: { kind: "coffee" } },
   drawer_pull: { name: "Drawer Pull", label: "Open Engine Room", open: { kind: "engine" } },
-  frame_large: { name: "Top Frame", label: "Rotating Art", open: { kind: "art", id: "gm" } },
-  frame_small: { name: "Bottom Frame", label: "Rotating Art", open: { kind: "art", id: "cheers" } },
+  frame_large: { name: "Top Frame", label: "Rotating Art", open: { kind: "art", frame: "frame_large" } },
+  frame_small: { name: "Bottom Frame", label: "Rotating Art", open: { kind: "art", frame: "frame_small" } },
   mouse: { name: "Mouse", label: "Open today\u2019s brief", open: { kind: "monitor", tab: "brief" } },
 };
 
@@ -107,7 +108,9 @@ function CalendarDate({ page }: { page: { tl: Pt; tr: Pt; bl: Pt } }) {
 
 // What each deep link opens. Only the names in DEEP_LINK_NAMES exist, and nothing from the address is ever
 // written into the page.
-const DEEP_LINKS: Record<DeepLink, Exclude<Open, null>> = {
+const PIECES = wall.pieces as (WallPiece & (typeof wall.pieces)[number])[];
+const homeFrame = (p: WallPiece): WallFrame => (p.top_only ? "frame_large" : (p.frame as WallFrame));
+const DEEP_LINKS = {
   brief: { kind: "monitor", tab: "brief" },
   ask: { kind: "monitor", tab: "ask" },
   calendar: { kind: "monitor", tab: "calendar" },
@@ -115,9 +118,9 @@ const DEEP_LINKS: Record<DeepLink, Exclude<Open, null>> = {
   compare: { kind: "monitor", tab: "compare" },
   engine: { kind: "engine" },
   coffee: { kind: "coffee" },
-  gm: { kind: "art", id: "gm" },
-  cheers: { kind: "art", id: "cheers" },
-};
+  // A link to a wall piece opens it in its home frame.
+  ...(Object.fromEntries(PIECES.map((p) => [p.id, { kind: "art", frame: homeFrame(p) }])) as Record<string, Exclude<Open, null>>),
+} as Record<DeepLink, Exclude<Open, null>>;
 
 export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
   const size = useSyncExternalStore(subscribe, readSize, () => "");
@@ -127,6 +130,7 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
   const time = useNewYorkTime();
   const awake = useWake();
   const [view, chooseView] = useWindowView();
+  const [hung, shuffle] = useWall(initial);
   // The City image loads only once City is wanted, fades in after it decodes, and stays loaded after that.
   const [cityReady, setCityReady] = useState(false);
   const cityWanted = view === "city" || cityReady;
@@ -176,7 +180,7 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
     return `polygon(0 0, 100% 0, 100% 100%, ${right}px 100%, ${right}px ${top}px, 0 ${top}px)`;
   };
   const page = calendarPage(l.scene, l.frame);
-  const piece = open?.kind === "art" ? wall.pieces.find((p) => p.id === open.id) : undefined;
+  const piece = open?.kind === "art" ? PIECES.find((p) => p.id === hung[open.frame]) : undefined;
 
   // overflow-clip, not hidden, so focus moving into a dialog can never scroll the scene sideways.
   return (
@@ -224,13 +228,14 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
           </picture>
         ) : null}
 
-        {wall.pieces.map((p) => {
-          const frame = p.frame as keyof typeof manifest.openings;
+        {/* Each frame's piece fades in when it is hung, so a shuffle crossfades over the painted frame. */}
+        {WALL_FRAMES.map((frame) => {
+          const id = hung[frame];
           const r = openingOf(frame);
           return (
-            <picture key={p.id}>
-              <source type="image/avif" srcSet={`/art/wall/${p.id}-frame.avif`} />
-              <img src={`/art/wall/${p.id}-frame.webp`} alt="" aria-hidden className="pointer-events-none absolute object-cover select-none" style={{ ...px(r), clipPath: clipBehind(frame, r) }} draggable={false} />
+            <picture key={`${frame}-${id}`}>
+              <source type="image/avif" srcSet={`/art/wall/${id}-frame.avif`} />
+              <img src={`/art/wall/${id}-frame.webp`} alt="" aria-hidden data-testid={`wall-${frame}`} data-piece={id} className="pointer-events-none absolute object-cover select-none motion-safe:animate-[hang_500ms_ease-out]" style={{ ...px(r), clipPath: clipBehind(frame, r) }} draggable={false} />
             </picture>
           );
         })}
@@ -334,7 +339,7 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
 
       <Dialog open={open?.kind === "art"} onClose={close} label={piece ? `${piece.title}, a painting by Paula McMahon` : "On the wall"} className="h-[100dvh] w-[100vw] sm:h-auto sm:max-h-[92dvh] sm:w-[min(560px,96vw)] sm:rounded-2xl">
         <Frame title="On the wall" onClose={close} honesty={data.honesty}>
-          {piece ? <Placard piece={piece} /> : null}
+          {piece ? <Placard piece={piece} onShuffle={shuffle} /> : null}
         </Frame>
       </Dialog>
 
@@ -367,6 +372,19 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
                   </button>
                 </li>
               ))}
+            <li>
+              <button
+                type="button"
+                onClick={() => {
+                  close();
+                  shuffle();
+                }}
+                className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-sky-300"
+              >
+                <span className="font-medium">Wall Art</span>
+                <span className="text-white/60">Shuffle the wall</span>
+              </button>
+            </li>
           </ul>
         </Frame>
       </Dialog>
@@ -418,6 +436,25 @@ function WindowViewSwitch({ view, onChange, className = "" }: { view: View; onCh
       ))}
     </fieldset>
   );
+}
+
+// The wall's pair, chosen in the browser. The first render is a blank placeholder until the screen size is known,
+// so a random pick here cannot cause a hydration mismatch. The next pair is chosen and fetched ahead, so a shuffle
+// swaps at once.
+function useWall(initial?: string): [Hung, () => void] {
+  const pin = PIECES.some((p) => p.id === initial) ? initial : undefined;
+  const [pair, setPair] = useState(() => {
+    const now = hang(PIECES, Math.random, { pin });
+    return { now, next: hang(PIECES, Math.random, { now }) };
+  });
+  useEffect(() => {
+    for (const id of Object.values(pair.next)) {
+      const img = new Image();
+      img.src = `/art/wall/${id}-frame.avif`;
+    }
+  }, [pair.next]);
+  const shuffle = () => setPair((p) => ({ now: p.next, next: hang(PIECES, Math.random, { now: p.next }) }));
+  return [pair.now, shuffle];
 }
 
 function DockButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
@@ -487,7 +524,7 @@ function Monitor({ data, tab, setTab, onClose }: { data: DeskData; tab: Tab; set
 }
 
 // The wall piece and its placard. The prompt stays in scene/wall.json for provenance and is not shown.
-function Placard({ piece }: { piece: (typeof wall.pieces)[number] }) {
+function Placard({ piece, onShuffle }: { piece: (typeof wall.pieces)[number]; onShuffle: () => void }) {
   return (
     <figure className="space-y-3">
       <picture>
@@ -495,7 +532,12 @@ function Placard({ piece }: { piece: (typeof wall.pieces)[number] }) {
         <img src={`/art/wall/${piece.id}-full.webp`} alt={piece.alt} className="mx-auto max-h-[60dvh] w-auto rounded-sm border-[6px] border-[#2a2018] shadow-lg" />
       </picture>
       <figcaption className="mx-auto max-w-sm rounded-md bg-[#f7f3ea] p-4 text-sm text-[#1d1b18]">
-        <p className="text-base font-semibold italic">{piece.title}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-base font-semibold italic">{piece.title}</p>
+          <button type="button" onClick={onShuffle} className="-my-1 min-h-11 shrink-0 rounded-full border border-black/15 px-3 text-xs font-medium text-[#1d1b18] hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-sky-600">
+            Shuffle the wall
+          </button>
+        </div>
         <p>{piece.credit}, {piece.made}</p>
         <p className="mt-2 text-xs text-black/60">{piece.curation}</p>
       </figcaption>
