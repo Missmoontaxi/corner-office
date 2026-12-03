@@ -1,5 +1,5 @@
 {
-  "status": "draft for Paula's approval",
+  "status": "approved by Paula, Thu 12/3",
   "note": "Every number in the fictional CareBird B2B pipeline comes from this file and a fixed seed, never from a model. Round fictional values, textbook stages and generic channels. Regenerate with pnpm crm:generate after any edit.",
   "seed": 20261215,
   "quarter": {
