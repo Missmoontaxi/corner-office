@@ -1,5 +1,5 @@
 {
-  "note": "The pieces on the wall, curated by hand (Midjourney has no official API). Build each with pnpm art:wall. Placard wording approved by Paula Thu 10/22. The prompt is kept here for provenance and is not shown on the placard.",
+  "note": "The pieces on the wall, curated by hand (Midjourney has no official API). Build each with pnpm art:wall. Placard wording approved by Paula Thu 10/22. The prompt is kept here for provenance and is not shown on the placard. Every visit hangs a random pair, one per frame, and visitors can shuffle (Paula, Wed 12/2). \"frame\" is a piece's home, used when a link names it. A piece with \"top_only\" never hangs in the lower frame, which the monitor partly covers.",
   "pieces": [
     {
       "id": "gm",
@@ -18,6 +18,43 @@
       "credit": "Paula McMahon with Midjourney",
       "made": "Oct 2026",
       "alt": "A painting of a glass of rosé raised over a sunlit vineyard valley at golden hour, with rows of vines and rolling hills beyond.",
+      "curation": "Midjourney has no official API, so every piece on this wall is chosen and hung by hand."
+    },
+    {
+      "id": "king",
+      "frame": "frame_large",
+      "title": "king",
+      "credit": "Paula McMahon with Midjourney",
+      "made": "Dec 2026",
+      "alt": "A profile portrait built from bold square color blocks in red, orange, pink, blue, green, yellow and black, with a tall swept-up hairline and the face turned to the right against a white ground.",
+      "curation": "Midjourney has no official API, so every piece on this wall is chosen and hung by hand."
+    },
+    {
+      "id": "corazon",
+      "frame": "frame_large",
+      "top_only": true,
+      "title": "corazón",
+      "credit": "Paula McMahon with Midjourney",
+      "made": "Dec 2026",
+      "alt": "The words Tacos are my love language in bold blue capital letters with a soft gray drop shadow on textured cream paper, a solid blue heart standing in for the O in love.",
+      "curation": "Midjourney has no official API, so every piece on this wall is chosen and hung by hand."
+    },
+    {
+      "id": "transfer",
+      "frame": "frame_small",
+      "title": "transfer",
+      "credit": "Paula McMahon with Midjourney",
+      "made": "Dec 2026",
+      "alt": "Thick overlapping bands of red, orange, yellow, blue, dark green and black bend and cross like subway lines on a pale gray ground, a few small letters printed on the black bars.",
+      "curation": "Midjourney has no official API, so every piece on this wall is chosen and hung by hand."
+    },
+    {
+      "id": "funguys",
+      "frame": "frame_small",
+      "title": "fun guys",
+      "credit": "Paula McMahon with Midjourney",
+      "made": "Dec 2026",
+      "alt": "A small crowd of mushroom people in flat red, yellow, blue and cream shapes walking together across a black ground, one red cap dotted with white spots.",
       "curation": "Midjourney has no official API, so every piece on this wall is chosen and hung by hand."
     }
   ]
