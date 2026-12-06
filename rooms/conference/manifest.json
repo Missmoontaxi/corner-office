@@ -1,0 +1,291 @@
+{
+  "version": "graybox-v1",
+  "slug": "conference",
+  "out": "public/rooms/conference",
+  "source": {
+    "dir": "../art/graybox",
+    "file": "room-graybox-v1-upload.png",
+    "width": 2960,
+    "height": 1648,
+    "note": "The gray-box stands in for the painting until Paula locks conference-wide-v1.png (brief approved Sun 12/6, paint Sat 12/12). Then source and version change here, and the boxes are re-measured on the painting, as the office's were. Boxes are percent of this image, converted from rooms/conference/graybox-manifest.json."
+  },
+  "phone": {
+    "crop_x0": 24.5,
+    "crop_x1": 76.0,
+    "extend_bottom_px": 0,
+    "note": "Phones show this crop. The room needs no extra band, since the table's near edge is painted into the bottom 8 percent, where nothing is live."
+  },
+  "canvas": {
+    "width": 1524,
+    "height": 1648,
+    "units": "the phone canvas, in pixels of the source"
+  },
+  "zones": {
+    "safe_frame": {
+      "x0": 0,
+      "x1": 100,
+      "y0": 0,
+      "y1": 100,
+      "note": "the whole phone canvas"
+    },
+    "dock_band": {
+      "y0": 92,
+      "y1": 100,
+      "note": "percent of the phone canvas, nothing live"
+    }
+  },
+  "objects": [
+    {
+      "id": "display",
+      "live": "12/18",
+      "box": {
+        "x0": 36.86,
+        "x1": 63.64,
+        "y0": 18,
+        "y1": 40
+      }
+    },
+    {
+      "id": "whiteboard",
+      "live": "12/18",
+      "box": {
+        "x0": 26.56,
+        "x1": 34.8,
+        "y0": 20,
+        "y1": 48
+      }
+    },
+    {
+      "id": "door",
+      "live": "12/18",
+      "box": {
+        "x0": 66.73,
+        "x1": 74.45,
+        "y0": 14,
+        "y1": 49
+      }
+    },
+    {
+      "id": "speakerphone",
+      "live": "12/18",
+      "box": {
+        "x0": 46.13,
+        "x1": 54.37,
+        "y0": 55,
+        "y1": 61
+      }
+    },
+    {
+      "id": "pastry_box",
+      "live": "12/18",
+      "box": {
+        "x0": 55.91,
+        "x1": 63.12,
+        "y0": 56,
+        "y1": 63
+      }
+    },
+    {
+      "id": "sticky_notes",
+      "live": "12/18",
+      "box": {
+        "x0": 30.68,
+        "x1": 39.95,
+        "y0": 68,
+        "y1": 80
+      }
+    },
+    {
+      "id": "open_laptop",
+      "live": "12/18",
+      "box": {
+        "x0": 58.49,
+        "x1": 69.82,
+        "y0": 66,
+        "y1": 80
+      }
+    },
+    {
+      "id": "agenda",
+      "live": "12/18",
+      "box": {
+        "x0": 43.04,
+        "x1": 56.43,
+        "y0": 78,
+        "y1": 90
+      }
+    },
+    {
+      "id": "closed_laptop",
+      "live": "set dressing",
+      "box": {
+        "x0": 38.41,
+        "x1": 44.07,
+        "y0": 55,
+        "y1": 59.5
+      }
+    },
+    {
+      "id": "carafe",
+      "live": "set dressing",
+      "box": {
+        "x0": 40.47,
+        "x1": 43.55,
+        "y0": 60.5,
+        "y1": 66
+      }
+    }
+  ],
+  "desktop_only": [],
+  "assets": {
+    "note": "Every art asset the room needs, with its size and status. Masters stay in the private art folder, outside git. Built files come from pnpm art:build rooms/conference/manifest.json under the office's budgets.",
+    "masters": [
+      {
+        "id": "graybox",
+        "file": "art/graybox/room-graybox-v1-upload.png",
+        "size": "2960 by 1648",
+        "status": "done, Claude, Mon 11/30 (PR #54)",
+        "note": "stands in for the painting"
+      },
+      {
+        "id": "painting",
+        "file": "art/source/conference-wide-v1.png",
+        "size": "2960 by 1648",
+        "status": "brief approved Sun 12/6, Paula paints Sat 12/12, lock by Sun 12/13",
+        "note": "prompt and provenance in art/source/conference-wide-v1.md"
+      },
+      {
+        "id": "city_plate",
+        "file": "art/source/conference-wide-v1-city-composite.png",
+        "size": "2960 by 1648",
+        "status": "after the painting locks, Paula repaints the glass and Claude composites only the panes",
+        "note": "the room's only City art"
+      }
+    ],
+    "built": [
+      {
+        "set": "graybox, Country",
+        "status": "built",
+        "files": [
+          {
+            "file": "public/rooms/conference/conference-phone-graybox-v1-750.avif",
+            "size": "750 by 811",
+            "budget_kb": 60
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-graybox-v1-750.webp",
+            "size": "750 by 811",
+            "budget_kb": 90
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-graybox-v1-1080.avif",
+            "size": "1080 by 1168",
+            "budget_kb": 100
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-graybox-v1-1080.webp",
+            "size": "1080 by 1168",
+            "budget_kb": 150
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-graybox-v1-1170.avif",
+            "size": "1170 by 1265",
+            "budget_kb": 120
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-graybox-v1-1170.webp",
+            "size": "1170 by 1265",
+            "budget_kb": 180
+          },
+          {
+            "file": "public/rooms/conference/conference-wide-graybox-v1.webp",
+            "size": "2960 by 1648",
+            "budget_kb": 400
+          }
+        ]
+      },
+      {
+        "set": "painting, Country",
+        "status": "waiting on the painting",
+        "files": [
+          {
+            "file": "public/rooms/conference/conference-phone-v1-750.avif",
+            "size": "750 by 811",
+            "budget_kb": 60
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-750.webp",
+            "size": "750 by 811",
+            "budget_kb": 90
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-1080.avif",
+            "size": "1080 by 1168",
+            "budget_kb": 100
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-1080.webp",
+            "size": "1080 by 1168",
+            "budget_kb": 150
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-1170.avif",
+            "size": "1170 by 1265",
+            "budget_kb": 120
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-1170.webp",
+            "size": "1170 by 1265",
+            "budget_kb": 180
+          },
+          {
+            "file": "public/rooms/conference/conference-wide-v1.webp",
+            "size": "2960 by 1648",
+            "budget_kb": 400
+          }
+        ]
+      },
+      {
+        "set": "painting, City",
+        "status": "waiting on the City plate",
+        "files": [
+          {
+            "file": "public/rooms/conference/conference-phone-v1-city-750.avif",
+            "size": "750 by 811",
+            "budget_kb": 60
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-city-750.webp",
+            "size": "750 by 811",
+            "budget_kb": 90
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-city-1080.avif",
+            "size": "1080 by 1168",
+            "budget_kb": 100
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-city-1080.webp",
+            "size": "1080 by 1168",
+            "budget_kb": 150
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-city-1170.avif",
+            "size": "1170 by 1265",
+            "budget_kb": 120
+          },
+          {
+            "file": "public/rooms/conference/conference-phone-v1-city-1170.webp",
+            "size": "1170 by 1265",
+            "budget_kb": 180
+          },
+          {
+            "file": "public/rooms/conference/conference-wide-v1-city.webp",
+            "size": "2960 by 1648",
+            "budget_kb": 400
+          }
+        ]
+      }
+    ]
+  }
+}
