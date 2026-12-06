@@ -1,10 +1,11 @@
-// Scene layout over Paula's locked painting (scene/manifest.json, art-v1).
+// Scene layout over a painted room. The office (scene/manifest.json) and the conference room
+// (rooms/conference/manifest.json) share it, each through its own manifest.
 // Desktops and landscape tablets show the whole wide painting, fit between the top bar and the dock.
 // Phones show a crop of the wide painting plus a band of desk front below it. The canvas fits the screen's
 // width and is centered between the top bar and the dock, which sits below the painting near the bottom edge
 // (Paula's note, Tue 10/27). A screen too short for that shrinks the canvas instead of overlapping either.
 // Hit areas are padded to 44 points, then kept clear of the top bar and the dock.
-import manifest from "@/scene/manifest.json";
+import officeManifest from "../../scene/manifest.json";
 
 export const MIN_HIT = 44;
 // One row of 44-point controls, the one-line byline under it, and a little scrim above and below.
@@ -21,6 +22,15 @@ export type Box = { x0: number; x1: number; y0: number; y1: number };
 export type Rect = { left: number; top: number; width: number; height: number };
 
 type ManifestObject = { id: string; live: string; box: Box; hit?: Box };
+
+// The parts of a scene manifest the layout reads.
+export type SceneManifest = {
+  source: { width: number; height: number };
+  phone: { crop_x0: number; crop_x1: number };
+  canvas: { width: number; height: number };
+  zones: { safe_frame: Box; dock_band: { y0: number; y1: number } };
+  objects: ManifestObject[];
+};
 
 export type HitArea = { id: string; live: string; object: Rect; hit: Rect };
 
@@ -40,31 +50,11 @@ export type SceneLayout = {
   hits: HitArea[];
 };
 
-const ASPECT = manifest.canvas.height / manifest.canvas.width;
-const { crop_x0, crop_x1 } = manifest.phone;
-const PAINT_SHARE = manifest.source.height / manifest.canvas.height;
-const WIDE_ASPECT = manifest.source.height / manifest.source.width;
 // The wide painting needs a landscape screen at least this wide. Anything narrower or taller keeps the phone crop.
 export const WIDE_MIN_WIDTH = 768;
 
 export function frameFor(width: number, height: number): Frame {
   return width >= WIDE_MIN_WIDTH && width > height ? "wide" : "phone";
-}
-
-// Source-image percent to scene percent. The wide frame is the source itself.
-export function toCanvas(b: Box, frame: Frame = "phone"): Box {
-  if (frame === "wide") return b;
-  const x = (v: number) => ((v - crop_x0) / (crop_x1 - crop_x0)) * 100;
-  const y = (v: number) => v * PAINT_SHARE;
-  return { x0: x(b.x0), x1: x(b.x1), y0: y(b.y0), y1: y(b.y1) };
-}
-
-// Everything that gets a button on phones. The phone on the desk is set dressing, and the door and the
-// wall screen sit outside the phone crop, so phones reach those through the button row instead.
-export function liveTargets(frame: Frame = "phone"): { id: string; live: string; box: Box; hit: Box }[] {
-  return (manifest.objects as ManifestObject[])
-    .filter((o) => o.live !== "set dressing")
-    .map((o) => ({ id: o.id, live: o.live, box: toCanvas(o.box, frame), hit: toCanvas(o.hit ?? o.box, frame) }));
 }
 
 function toRect(b: Box, scene: Rect): Rect {
@@ -82,65 +72,97 @@ function padAxis(start: number, size: number): [number, number] {
   return [start - grow, start + size + grow];
 }
 
-export function layoutScene(width: number, height: number): SceneLayout {
-  const z = manifest.zones;
-  const safeShare = (z.safe_frame.y1 - z.safe_frame.y0) / 100;
+// Binds the layout to one room's manifest.
+export function sceneLayout(manifest: SceneManifest) {
+  const ASPECT = manifest.canvas.height / manifest.canvas.width;
+  const { crop_x0, crop_x1 } = manifest.phone;
+  const PAINT_SHARE = manifest.source.height / manifest.canvas.height;
+  const WIDE_ASPECT = manifest.source.height / manifest.source.width;
 
-  const frame = frameFor(width, height);
-  const barH = frame === "wide" ? WIDE_TOP_BAR_HEIGHT : TOP_BAR_HEIGHT;
-  const topBar: Rect = { left: 0, top: 0, width, height: barH };
-  const room = height - barH - DOCK_HEIGHT;
-  const fullH = width * ASPECT;
-
-  let scene: Rect;
-  let dock: Rect;
-  let dockMode: SceneLayout["dockMode"];
-  if (frame === "wide") {
-    // The whole painting, as large as fits between the top bar and the dock, centered both ways.
-    const sceneW = Math.min(width, room / WIDE_ASPECT);
-    const sceneH = sceneW * WIDE_ASPECT;
-    scene = { left: (width - sceneW) / 2, top: barH + (room - sceneH) / 2, width: sceneW, height: sceneH };
-    dock = { left: 0, top: height - DOCK_HEIGHT, width, height: DOCK_HEIGHT };
-    dockMode = "below";
-  } else if (fullH * safeShare <= room) {
-    // Room for both. The painting is centered between the top bar and the dock below it.
-    scene = { left: 0, top: TOP_BAR_HEIGHT + (room - fullH) / 2, width, height: fullH };
-    dock = { left: 0, top: height - DOCK_HEIGHT, width, height: DOCK_HEIGHT };
-    dockMode = "below";
-  } else {
-    // A short screen. The painting keeps its full width under the top bar, shrinking only if it is taller than
-    // the screen, and the dock sits on its painted desk-front band, which was painted for this.
-    let sceneW = width;
-    let sceneH = fullH;
-    if (sceneH * safeShare > height) {
-      sceneH = height / safeShare;
-      sceneW = sceneH / ASPECT;
-    }
-    scene = { left: (width - sceneW) / 2, top: Math.min(TOP_BAR_HEIGHT, height - sceneH), width: sceneW, height: sceneH };
-    dock = toRect({ x0: 0, x1: 100, y0: z.dock_band.y0, y1: z.dock_band.y1 }, scene);
-    dockMode = "over";
+  // Source-image percent to scene percent. The wide frame is the source itself.
+  function toCanvas(b: Box, frame: Frame = "phone"): Box {
+    if (frame === "wide") return b;
+    const x = (v: number) => ((v - crop_x0) / (crop_x1 - crop_x0)) * 100;
+    const y = (v: number) => v * PAINT_SHARE;
+    return { x0: x(b.x0), x1: x(b.x1), y0: y(b.y0), y1: y(b.y1) };
   }
-  const safeFrame = frame === "wide" ? scene : toRect(z.safe_frame, scene);
 
-  const minTop = topBar.top + topBar.height + CHROME_GAP;
-  const maxBottom = dock.top - CHROME_GAP;
+  // Everything that gets a button. Set dressing never does, and objects outside the phone crop live in the
+  // manifest's desktop_only list, so phones reach those through the button row instead.
+  function liveTargets(frame: Frame = "phone"): { id: string; live: string; box: Box; hit: Box }[] {
+    return manifest.objects
+      .filter((o) => o.live !== "set dressing")
+      .map((o) => ({ id: o.id, live: o.live, box: toCanvas(o.box, frame), hit: toCanvas(o.hit ?? o.box, frame) }));
+  }
 
-  const hits = liveTargets(frame).map(({ id, live, box, hit: hitBox }) => {
-    const object = toRect(box, scene);
-    const h = toRect(hitBox, scene);
-    const [l, r] = padAxis(h.left, h.width);
-    let [t, b] = padAxis(h.top, h.height);
-    // Slide or trim away from the chrome. The test then proves the result is still 44 by 44.
-    if (t < minTop) {
-      t = minTop;
-      b = Math.max(b, t + MIN_HIT);
+  function layoutScene(width: number, height: number): SceneLayout {
+    const z = manifest.zones;
+    const safeShare = (z.safe_frame.y1 - z.safe_frame.y0) / 100;
+
+    const frame = frameFor(width, height);
+    const barH = frame === "wide" ? WIDE_TOP_BAR_HEIGHT : TOP_BAR_HEIGHT;
+    const topBar: Rect = { left: 0, top: 0, width, height: barH };
+    const room = height - barH - DOCK_HEIGHT;
+    const fullH = width * ASPECT;
+
+    let scene: Rect;
+    let dock: Rect;
+    let dockMode: SceneLayout["dockMode"];
+    if (frame === "wide") {
+      // The whole painting, as large as fits between the top bar and the dock, centered both ways.
+      const sceneW = Math.min(width, room / WIDE_ASPECT);
+      const sceneH = sceneW * WIDE_ASPECT;
+      scene = { left: (width - sceneW) / 2, top: barH + (room - sceneH) / 2, width: sceneW, height: sceneH };
+      dock = { left: 0, top: height - DOCK_HEIGHT, width, height: DOCK_HEIGHT };
+      dockMode = "below";
+    } else if (fullH * safeShare <= room) {
+      // Room for both. The painting is centered between the top bar and the dock below it.
+      scene = { left: 0, top: TOP_BAR_HEIGHT + (room - fullH) / 2, width, height: fullH };
+      dock = { left: 0, top: height - DOCK_HEIGHT, width, height: DOCK_HEIGHT };
+      dockMode = "below";
+    } else {
+      // A short screen. The painting keeps its full width under the top bar, shrinking only if it is taller than
+      // the screen, and the dock sits on its painted desk-front band, which was painted for this.
+      let sceneW = width;
+      let sceneH = fullH;
+      if (sceneH * safeShare > height) {
+        sceneH = height / safeShare;
+        sceneW = sceneH / ASPECT;
+      }
+      scene = { left: (width - sceneW) / 2, top: Math.min(TOP_BAR_HEIGHT, height - sceneH), width: sceneW, height: sceneH };
+      dock = toRect({ x0: 0, x1: 100, y0: z.dock_band.y0, y1: z.dock_band.y1 }, scene);
+      dockMode = "over";
     }
-    if (b > maxBottom) {
-      b = maxBottom;
-      t = Math.min(t, b - MIN_HIT);
-    }
-    return { id, live, object, hit: { left: l, top: t, width: r - l, height: b - t } };
-  });
+    const safeFrame = frame === "wide" ? scene : toRect(z.safe_frame, scene);
 
-  return { viewport: { width, height }, frame, scene, safeFrame, topBar, dock, dockMode, hits };
+    const minTop = topBar.top + topBar.height + CHROME_GAP;
+    const maxBottom = dock.top - CHROME_GAP;
+
+    const hits = liveTargets(frame).map(({ id, live, box, hit: hitBox }) => {
+      const object = toRect(box, scene);
+      const h = toRect(hitBox, scene);
+      const [l, r] = padAxis(h.left, h.width);
+      let [t, b] = padAxis(h.top, h.height);
+      // Slide or trim away from the chrome. The test then proves the result is still 44 by 44.
+      if (t < minTop) {
+        t = minTop;
+        b = Math.max(b, t + MIN_HIT);
+      }
+      if (b > maxBottom) {
+        b = maxBottom;
+        t = Math.min(t, b - MIN_HIT);
+      }
+      return { id, live, object, hit: { left: l, top: t, width: r - l, height: b - t } };
+    });
+
+    return { viewport: { width, height }, frame, scene, safeFrame, topBar, dock, dockMode, hits };
+  }
+
+  return { toCanvas, liveTargets, layoutScene };
 }
+
+// The office, as every caller before the conference room used it.
+const office = sceneLayout(officeManifest as SceneManifest);
+export const toCanvas = office.toCanvas;
+export const liveTargets = office.liveTargets;
+export const layoutScene = office.layoutScene;
