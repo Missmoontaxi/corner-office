@@ -1,5 +1,6 @@
-// Viewport matrix, Desk Addendum section 2.2. At every size the whole safe frame is visible,
-// every hit area is at least 44 by 44 points, and no hit area touches the top bar or the dock band.
+// Viewport matrix, Desk Addendum section 2.2, for the office and the conference room (Conference room spec 3.2,
+// lock checklist row 5). At every size the whole safe frame is visible, every hit area is at least 44 by 44
+// points, and no hit area touches the top bar or the dock band.
 import { expect, test } from "@playwright/test";
 
 const SIZES: [number, number, string][] = [
@@ -18,10 +19,17 @@ const SIZES: [number, number, string][] = [
 type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 const EPS = 0.5;
 
+// The office bench, and the room's on its gray-box until the painting locks.
+const BENCHES = [
+  ["office", "/dev/scene"],
+  ["room", "/dev/room"],
+] as const;
+
+for (const [bench, url] of BENCHES)
 for (const [width, height, label] of SIZES) {
-  test(`${width}x${height} (${label})`, async ({ page }) => {
+  test(`${bench} ${width}x${height} (${label})`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    await page.goto("/dev/scene");
+    await page.goto(url);
     await page.getByTestId("safe-frame").waitFor();
 
     const m = await page.evaluate(() => {
