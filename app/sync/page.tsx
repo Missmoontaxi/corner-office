@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: "Team sync, owner preview", robots: { index: false, follow: false } };
 }
 
-// The conference room on its gray-box (#15). The meeting arrives in later pull requests. The page checks the gate
+// The conference room on Paula's painting (#15). The meeting arrives in later pull requests. The page checks the gate
 // itself as well as the layout, so it stays closed even if the layout changes.
 export default async function Room() {
   await ownerOnly();
