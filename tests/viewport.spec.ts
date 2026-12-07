@@ -19,7 +19,7 @@ const SIZES: [number, number, string][] = [
 type Box = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 const EPS = 0.5;
 
-// The office bench, and the room's on its gray-box until the painting locks.
+// The office bench and the room's.
 const BENCHES = [
   ["office", "/dev/scene"],
   ["room", "/dev/room"],

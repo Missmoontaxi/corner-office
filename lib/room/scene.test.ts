@@ -1,4 +1,4 @@
-// The room manifest keeps the approved lock checklist's layout rules (Conference room spec 3.6, rows 2 and 3) and
+// The room manifest keeps the approved lock checklist's layout rules (Conference room spec 3.6, rows 1 to 3) and
 // names every art asset with its size and status (#15).
 import fs from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -22,13 +22,22 @@ describe("room manifest", () => {
     }
   });
 
-  it("matches the gray-box it stands in for", () => {
+  it("keeps the display's corners within 2 percent of the gray-box's (lock checklist row 1)", () => {
     const g = JSON.parse(fs.readFileSync("rooms/conference/graybox-manifest.json", "utf8"));
-    for (const o of live) {
-      const b = g.objects.find((x: { id: string }) => x.id === o.id);
-      expect(o.box.x0, o.id).toBeCloseTo(m.phone.crop_x0 + (b.x0 / 100) * crop, 1);
-      expect(o.box.y0, o.id).toBe(b.y0);
-    }
+    const b = g.objects.find((x: { id: string }) => x.id === "display");
+    const d = m.objects.find((o) => o.id === "display")!.box;
+    const wide = (p: number) => m.phone.crop_x0 + (p / 100) * crop;
+    expect(Math.abs(d.x0 - wide(b.x0))).toBeLessThanOrEqual(2);
+    expect(Math.abs(d.x1 - wide(b.x1))).toBeLessThanOrEqual(2);
+    expect(Math.abs(d.y0 - b.y0)).toBeLessThanOrEqual(2);
+    expect(Math.abs(d.y1 - b.y1)).toBeLessThanOrEqual(2);
+  });
+
+  it("keeps live objects at least 2 percent of the crop apart", () => {
+    const gap = (a: (typeof live)[number]["box"], b: (typeof live)[number]["box"]) =>
+      Math.max(((b.x0 - a.x1) / crop) * 100, ((a.x0 - b.x1) / crop) * 100, b.y0 - a.y1, a.y0 - b.y1);
+    for (let i = 0; i < live.length; i++)
+      for (let j = i + 1; j < live.length; j++) expect(gap(live[i]!.box, live[j]!.box), `${live[i]!.id} and ${live[j]!.id}`).toBeGreaterThanOrEqual(2 - 0.05);
   });
 
   it("names every asset with its size and status, and the built gray-box files exist", () => {

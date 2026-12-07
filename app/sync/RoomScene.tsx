@@ -16,7 +16,7 @@ const BASE = `/rooms/conference/conference`;
 const art = (w: number, ext: string) => `${BASE}-phone-${roomManifest.version}-${w}.${ext}`;
 const WIDE_ART = `${BASE}-wide-${roomManifest.version}.webp`;
 
-// The conference room on its gray-box, laid out by the office's own rules, so code never waits for the painting.
+// The conference room on Paula's painting, laid out by the office's own rules from the room's manifest.
 // Each live object is a real button now. Taps only name the object until the meeting is wired in #29 and #31.
 export default function RoomScene() {
   const size = useSyncExternalStore(subscribe, readSize, () => "");
@@ -34,7 +34,7 @@ export default function RoomScene() {
           src={wide ? WIDE_ART : art(1170, "webp")}
           srcSet={wide ? undefined : `${art(750, "webp")} 750w, ${art(1080, "webp")} 1080w, ${art(1170, "webp")} 1170w`}
           sizes={wide ? undefined : "100vw"}
-          alt="A gray-box conference room seen from the head of a long table, with a wall display, a whiteboard and a frosted door on the far wall"
+          alt="A conference room seen from the head of a long walnut table, with a dark wall display, a whiteboard and floor-to-ceiling windows onto an autumn forest, and a frosted door to the hallway"
           className="absolute"
           style={px(l.scene)}
           data-testid="scene"
@@ -57,7 +57,7 @@ export default function RoomScene() {
       ))}
       <div className="absolute flex items-center gap-3 bg-black/55 px-4" style={px(l.topBar)} data-testid="top-bar">
         <p className="text-lg font-semibold">Team sync</p>
-        <p className="rounded-full bg-amber-200/15 px-3 py-1 text-xs font-semibold text-amber-100 ring-1 ring-amber-200/30">Owner preview, gray-box</p>
+        <p className="rounded-full bg-amber-200/15 px-3 py-1 text-xs font-semibold text-amber-100 ring-1 ring-amber-200/30">Owner preview</p>
       </div>
       <div className="absolute flex items-center justify-between gap-3 bg-black/55 px-4" style={px(l.dock)} data-testid="dock">
         <Link href="/" className="inline-flex min-h-11 items-center rounded-lg bg-white/10 px-4 text-sm font-medium hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-200">
