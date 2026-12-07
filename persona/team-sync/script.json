@@ -1,5 +1,5 @@
 {
-  "status": "draft for Paula's content read Wed 12/9",
+  "status": "approved by Paula Mon 12/7",
   "note": "The people's lines and the team's decision on each agenda item, a seeded script that Claude drafts and Paula approves (Conference room spec 3.8). Speakers are cast IDs from persona/executive-life/cast.json. Every number in a line is checked against what code computes. A visitor sees the team's decision after making their own call, and the three Send back reasons are the presets a visitor can choose.",
   "items": [
     {

@@ -1,5 +1,5 @@
 {
-  "status": "draft, pending Paula",
+  "status": "approved by Paula Mon 12/7",
   "note": "Three preset questions a visitor can ask on each agenda item, each with a precomputed answer. Claude drafted the wording for Paula to approve or rewrite, like the script. Every number in an answer is a {placeholder} the server fills from the same facts the item's cards use, so no answer can state a number that is not grounded. No model runs and nothing is stored.",
   "items": [
     {
