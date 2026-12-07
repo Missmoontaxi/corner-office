@@ -85,6 +85,11 @@
   "lost_when_not_advanced": 0.7,
   "stalled_days": 14,
   "self_reported_matches": 0.7,
+  "before": {
+    "note": "Pipeline prep for Tomás's Tuesday review, before the Growth agent and now. Paula's values, Sun 12/6 (spec 6.7). Code computes hours saved over the quarter so far.",
+    "prep_hours_week_before": 5,
+    "prep_minutes_week_now": 30
+  },
   "sources": {
     "Community": {
       "share": 0.2,

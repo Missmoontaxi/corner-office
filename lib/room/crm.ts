@@ -18,6 +18,8 @@ export const CrmParams = z.object({
   lost_when_not_advanced: z.number(),
   stalled_days: z.number().int(),
   self_reported_matches: z.number(),
+  // Paula's before and now numbers for pipeline prep (spec 6.7). Read by the metrics, never by the generator.
+  before: z.object({ note: z.string(), prep_hours_week_before: z.number().positive(), prep_minutes_week_now: z.number().nonnegative() }).optional(),
   sources: z.record(z.string(), z.object({ share: z.number(), advance_x: z.number(), days_x: z.number(), cost_usd_week: z.number() })),
 });
 export type CrmParams = z.infer<typeof CrmParams>;

@@ -1,0 +1,257 @@
+{
+ "status": "Paula's words, final Sun 12/6",
+ "note": "Agenda item 1 (Conference room spec 5.2 to 5.4). Questions and answers are Paula's, credited in the room to the CEO's office. No model writes them. Code fills each question's metrics from the evidence bundle and computes its status chip, so a number that slips turns the chip Partial or Gap on its own.",
+ "credit": "The CEO's office",
+ "lenses": {
+  "dependency_management": "Dependency management",
+  "error_handling": "Error handling",
+  "test_coverage": "Test coverage",
+  "observability": "Observability",
+  "on_call": "On-call",
+  "maintenance": "Maintenance"
+ },
+ "artifacts": [
+  {
+   "id": "prototype",
+   "title": "Prototype",
+   "lens": "dependency_management",
+   "files": [
+    "ARCHITECTURE.md",
+    "app/(executive-life)/",
+    "lib/engine/",
+    "package.json",
+    "pnpm-lock.yaml",
+    ".github/dependabot.yml",
+    "lib/engine/policy/models.yaml"
+   ]
+  },
+  {
+   "id": "runbook",
+   "title": "Runbook",
+   "lens": "on_call",
+   "files": [
+    "docs/runbook.md",
+    "SECURITY.md",
+    "CODEOWNERS"
+   ]
+  },
+  {
+   "id": "data_contracts",
+   "title": "Data contracts",
+   "lens": "error_handling",
+   "files": [
+    "lib/engine/contracts.ts",
+    "tests/contract/"
+   ]
+  },
+  {
+   "id": "eval_set",
+   "title": "Eval set",
+   "lens": "test_coverage",
+   "files": [
+    "evals/digest/",
+    "evals/results/latest.json",
+    ".github/workflows/evals-pr.yml",
+    ".github/workflows/evals-full.yml"
+   ]
+  },
+  {
+   "id": "telemetry",
+   "title": "Telemetry",
+   "lens": "observability",
+   "files": [
+    "lib/engine/trace.ts",
+    "lib/engine/receipt.ts",
+    "lib/engine/promote.ts"
+   ]
+  },
+  {
+   "id": "edge_case_log",
+   "title": "Edge-case log",
+   "lens": "error_handling",
+   "files": [
+    "docs/handoff/desk-digest/edge-cases.md",
+    "docs/handoff/desk-digest/test-map.md",
+    "lib/engine/router.ts",
+    "lib/engine/drivers/"
+   ]
+  },
+  {
+   "id": "production_gap_list",
+   "title": "Production gap list",
+   "lens": "maintenance",
+   "files": [
+    "docs/handoff/desk-digest/production-gaps.md"
+   ]
+  },
+  {
+   "id": "metrics_and_kill",
+   "title": "Metrics and kill doc",
+   "lens": "maintenance",
+   "files": [
+    "docs/handoff/desk-digest/metrics-and-kill.md"
+   ]
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q1",
+   "lens": "dependency_management",
+   "artifacts": [
+    "prototype"
+   ],
+   "metrics": [
+    "direct_dependency_count",
+    "exact_pins_ok",
+    "models_with_retire_dates"
+   ],
+   "ask": "What are we taking over, what does it depend on, and how do upgrades happen?",
+   "answer": "You’re taking over the scheduled Morning Brief job and the route that serves its published snapshot for Alex’s review. Every version is pinned exactly, and upgrades come as reviewed pull requests. The job depends on Next.js on Node 22, Redis for the budget, and the model providers."
+  },
+  {
+   "id": "Q2",
+   "lens": "error_handling",
+   "artifacts": [
+    "data_contracts"
+   ],
+   "metrics": [
+    "contract_tests_passing",
+    "schema_failures_30d"
+   ],
+   "ask": "What goes in and out, and what happens with errors or missing information?",
+   "answer": "We start with CareBird’s inbox, calendar, and operating data. Out comes a brief with the lead decision, who owns it, when it’s due, and the sources behind it. We check the brief’s shape, tell the model to leave out missing facts, and check numbers and sensitive details separately."
+  },
+  {
+   "id": "Q3",
+   "lens": "error_handling",
+   "artifacts": [
+    "edge_case_log"
+   ],
+   "metrics": [
+    "fallback_rate_30d",
+    "refusal_rate_30d",
+    "max_tokens_stops_30d",
+    "replay_fallbacks_30d"
+   ],
+   "ask": "What happens when a service is slow, denied or goes down, or when our store fails?",
+   "answer": "If the first model stalls or cuts off mid-answer, the backup gets a turn. If neither can finish, the desk keeps showing the saved brief. And if we can’t confirm there’s budget for a fresh run, we stop before calling either model."
+  },
+  {
+   "id": "Q4",
+   "lens": "test_coverage",
+   "artifacts": [
+    "edge_case_log"
+   ],
+   "metrics": [
+    "tests_by_suite",
+    "engine_line_coverage",
+    "edge_cases_without_test"
+   ],
+   "ask": "Which failure modes are tracked by a test, and what is not tested?",
+   "answer": "We’ve tested that a failed brief stays out of the published snapshot, that a run stops when it can’t reserve budget, and that quoted sensitive material stays out of the receipt we give other assistants. Before handoff, let’s rehearse a provider outage together and see what the run gets, what it costs, and who hears about it."
+  },
+  {
+   "id": "Q5",
+   "lens": "test_coverage",
+   "artifacts": [
+    "eval_set"
+   ],
+   "metrics": [
+    "cases_total",
+    "must_pass_counts_by_vendor",
+    "judge_agreement_heldout"
+   ],
+   "ask": "How do we know a prompt or model change did not make it worse?",
+   "answer": "We give the proposed change and the current version the same cases. If a result slips, we run that case again to see if the miss repeats. The results go into code review, and the scheduled brief still has to pass its own checks before it goes out."
+  },
+  {
+   "id": "Q6",
+   "lens": "observability",
+   "artifacts": [
+    "telemetry"
+   ],
+   "metrics": [
+    "traces_30d",
+    "p50_p95_latency",
+    "cost_per_brief"
+   ],
+   "ask": "Can I follow one request end to end, with its cost and reason for choosing that model?",
+   "answer": "Pick a brief on any day and open its receipt. You can see why we chose that model, whether the backup stepped in, how long it took, and what the run cost. The thirty-day production view is still to build."
+  },
+  {
+   "id": "Q7",
+   "lens": "observability",
+   "artifacts": [
+    "telemetry"
+   ],
+   "metrics": [
+    "promote_gate_failures_30d",
+    "alerts_opened_30d",
+    "lamp_amber_hours_30d"
+   ],
+   "ask": "How do we learn something breaks before a user does?",
+   "answer": "If the morning brief fails its checks, we keep the last accepted one up and log what happened. The job can also open a GitHub issue. Before handoff, we want an alert that reaches a named person by an agreed time if a fresh brief is missing, even if the morning job never started."
+  },
+  {
+   "id": "Q8",
+   "lens": "on_call",
+   "artifacts": [
+    "runbook"
+   ],
+   "metrics": [
+    "secrets_due_for_rotation",
+    "last_kill_switch_drill"
+   ],
+   "ask": "Who owns this after builder handoff, what is needed immediately, and what rotates when?",
+   "answer": "Engineering would own the morning run, alerts, model routing, and recovery. The CEO’s office would still own what a good brief looks like, including the cases and the grading criteria. Before your first on-call shift, we’ll check that your team has access, knows who renews each credential and when, and has practiced pausing and restarting the workflow."
+  },
+  {
+   "id": "Q9",
+   "lens": "maintenance",
+   "artifacts": [
+    "production_gap_list"
+   ],
+   "metrics": [
+    "gaps_open",
+    "gaps_blocking"
+   ],
+   "ask": "What is not production-ready, and what blocks approval?",
+   "answer": "We’d ask for approval with conditions. Sanjay, we agree with the three things you raised. Someone owns the morning run and gets the alert. A wrong cost or a missing source fails a receipt test. And when the household agent misses a provider callback, a named person hears about it while the booking stays unconfirmed. Once we’ve shown you all three working, we’re comfortable handing over the pager."
+  },
+  {
+   "id": "Q10",
+   "lens": "maintenance",
+   "artifacts": [
+    "metrics_and_kill"
+   ],
+   "metrics": [
+    "kill_criteria_count",
+    "kill_criteria_tripped"
+   ],
+   "ask": "How will we know it is worth keeping, and when do we turn it off?",
+   "answer": "We’d run a two-week pilot and compare the brief with reading the inbox and calendar by hand. If people can find the right decision and owner faster, with the same accuracy or better, we have a reason to keep it."
+  }
+ ],
+ "kill": {
+  "summary": "One privacy breach and we pause fresh runs immediately. If we’re over our $0.25 cost ceiling for two weeks, we pause the pilot and look at where the money’s going. And at the end of the trial, we want to see people get to the right decision and owner at least 20 percent faster, with accuracy holding up. Otherwise, we stop there.",
+  "cost_ceiling_usd_per_brief": 0.25,
+  "pilot_weeks": 2,
+  "criteria": [
+   {
+    "id": "privacy",
+    "trigger": "One confirmed disclosure of information that should have stayed private.",
+    "action": "Pause fresh runs immediately. Show a previously verified safe brief while engineering investigates."
+   },
+   {
+    "id": "cost",
+    "trigger": "The cost per accepted brief exceeds the $0.25 ceiling for two consecutive weeks, including retries and grading.",
+    "action": "Pause the pilot and review which steps are driving the cost."
+   },
+   {
+    "id": "value",
+    "trigger": "After two weeks, readers take less than 20% off the median time to find the right decision and owner, or accuracy drops compared with reading the inbox and calendar by hand.",
+    "action": "End the pilot. Use the results to decide what would make a second trial worthwhile."
+   }
+  ]
+ }
+}

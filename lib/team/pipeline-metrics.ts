@@ -164,6 +164,22 @@ export function attributionGap(crm: Crm) {
   return { won: gap(crm.deals.filter((d) => d.properties.dealstage === "closedwon")), all: gap(crm.deals) };
 }
 
+// Pipeline prep before the Growth agent and now, and the hours saved over the quarter so far (spec 6.7).
+// Null until Paula's values are in params.json.
+export function prepSaved(crm: Crm, params: CrmParams) {
+  const b = params.before;
+  if (!b) return null;
+  const { weeksElapsed } = quarterWindow(crm, params);
+  const perWeek = b.prep_hours_week_before - b.prep_minutes_week_now / 60;
+  return {
+    hours_week_before: b.prep_hours_week_before,
+    minutes_week_now: b.prep_minutes_week_now,
+    hours_saved_week: round(perWeek, 1),
+    hours_saved_quarter: round(perWeek * weeksElapsed, 1),
+    weeks: weeksElapsed,
+  };
+}
+
 // Everything the room shows for item 2, in one object.
 export function pipelineMetrics(crm: Crm, params: CrmParams) {
   return {
@@ -177,6 +193,7 @@ export function pipelineMetrics(crm: Crm, params: CrmParams) {
     channelRoi: channelRoi(crm, params),
     weeklyDelta: weeklyDelta(crm, params),
     attributionGap: attributionGap(crm),
+    prep: prepSaved(crm, params),
   };
 }
 export type PipelineMetrics = ReturnType<typeof pipelineMetrics>;
