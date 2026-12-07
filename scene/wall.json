@@ -76,6 +76,24 @@
       "curation": "Each piece of this collection created custom and hung up by hand.",
       "full_budget_kb": 130,
       "note": "Its painterly grain cannot reach the 90KB tap-view budget without turning muddy, so Paula allowed 130KB AVIF and 195KB WebP for this piece only (Sun 12/6). The tap view loads only on tap, so the first-load budget is unchanged."
+    },
+    {
+      "id": "landlord",
+      "frame": "frame_large",
+      "title": "landlord",
+      "credit": "Paula McMahon with Gemini",
+      "made": "Dec 2026",
+      "alt": "A painterly black cat with amber eyes sitting on a sunlit apartment windowsill between potted plants and a mug, backlit by golden late-afternoon light, with brick buildings and fire escapes in the city outside.",
+      "curation": "Each piece of this collection created custom and hung up by hand."
+    },
+    {
+      "id": "fresh",
+      "frame": "frame_large",
+      "title": "fresh",
+      "credit": "Paula McMahon with Gemini",
+      "made": "Dec 2026",
+      "alt": "A snowboarder's view looking down from the top of a bright powder bowl, the board's nose in the foreground and winding fresh tracks below, with jagged snowy peaks, a wide valley and a deep blue sky beyond.",
+      "curation": "Each piece of this collection created custom and hung up by hand."
     }
   ]
 }
