@@ -14,7 +14,7 @@ import { pipelineMetrics } from "../team/pipeline-metrics";
 import { loadGrowthRecording } from "../team/growth";
 import { loadCosRecording } from "../team/cos";
 import { script } from "../team/script";
-import { ADMISSION } from "../team/open-weights";
+import { ADMISSION, openWeights } from "../team/open-weights";
 import { fillPresets, questions as presetQuestions } from "../team/questions";
 import type { SyncSnapshot } from "../team/sync-snapshot";
 import { policy } from "../engine/policy";
@@ -100,6 +100,8 @@ export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_C
     script: { status: script.status, items: script.items.map((s) => ({ id: s.id, lines: s.lines.map((l) => ({ ...person(l.cast), text: l.text })), decision: s.decision, sendBack: s.send_back_reasons })) },
     // The preset questions a visitor can ask on each item, with answers the server filled from the item's facts.
     presets: { status: presetQuestions.status, items: fillPresets(presetFacts) },
+    // Item 3's evidence and gate scorecard, read from the recorded admission run, with the report linked at this commit.
+    openWeights: { ...openWeights, reportHref: at(openWeights.report) },
     // The chief of staff agent's run. The Tuesday snapshot when there is one, else the committed recording.
     cos: snapshot ? snapshot.cos : ((c) => (c?.passed ? c : null))(loadCosRecording(root)),
   };

@@ -486,11 +486,56 @@ function GrowthAgent({ g, approved, onApprove }: { g: Growth; approved: Calls; o
   );
 }
 
-function OpenWeights() {
+const usdBrief = (v: number | null) => (v == null ? "no answers" : v < 0.01 ? `$${v.toFixed(4)}` : `$${v.toFixed(3)}`);
+
+function OpenWeights({ d }: { d: MeetingData }) {
+  const o = d.openWeights;
+  const s = o.summary;
+  const sc = o.scorecard;
   return (
     <>
-      <p className="rounded-xl border border-dashed border-white/20 p-4 text-sm text-white/65">The evidence from the admission runs and the gate scorecard arrive in the next update.</p>
-      <Badges real="the admission runs and the gate criteria" seeded="the people and their roles" />
+      <Card title="Gate result" note={`Admission policy ${o.policyVersion}, scored by code`}>
+        <p className="inline-flex items-center rounded-full bg-rose-400/15 px-3 py-1 text-sm font-semibold text-rose-100 ring-1 ring-rose-300/40">
+          Not admitted
+        </p>
+        <p className="mt-2 text-base">
+          {o.candidate} cleared the {s.mustPassRows} must-pass rows on {s.clearedCases} of {s.cases} cases. The bar was {s.barCases}, production&apos;s own count on the same run. It stays out of Compare, so the sandbox never starts and no CareBird data reaches it.
+        </p>
+        <ul className="mt-3 space-y-1.5 text-sm">
+          <li className="flex items-baseline justify-between gap-3">
+            <span>A valid brief on every case</span>
+            <span className="shrink-0 font-semibold tabular-nums text-emerald-100">{sc.graded} of {s.cases}</span>
+          </li>
+          <li className="flex items-baseline justify-between gap-3">
+            <span>The {s.mustPassRows} must-pass rows all pass</span>
+            <span className="shrink-0 font-semibold tabular-nums text-rose-100">{s.clearedCases} of {s.cases}, needs {s.barCases}</span>
+          </li>
+        </ul>
+      </Card>
+      <Card title="Gate scorecard" note={`${sc.model}, graded by ${o.judge}, ${usdBrief(sc.costPerBriefUsd)} a brief`}>
+        <ul className="divide-y divide-white/10">
+          {sc.criteria.map((c) => (
+            <li key={c.id} className="flex items-start justify-between gap-3 py-2">
+              <div className="min-w-0">
+                <p className="text-sm">
+                  <span className="font-semibold">{c.id}</span> {c.label}
+                  {c.mustPass ? <span className="ml-1.5 rounded bg-amber-200/15 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-amber-100 uppercase ring-1 ring-amber-100/25">Must pass</span> : null}
+                </p>
+                <p className="mt-0.5 text-xs text-white/55">Checked by {c.checkedBy}</p>
+              </div>
+              <p className="shrink-0 text-sm font-semibold tabular-nums">{c.passed} of {s.cases}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-xs text-white/55">
+          Counts, not percentages. The judges are not calibrated against Paula&apos;s labels yet. Full write-up in{" "}
+          <a href={o.reportHref} target="_blank" rel="noopener noreferrer" className="underline decoration-white/40 underline-offset-2 hover:decoration-white">
+            the admission run
+          </a>
+          .
+        </p>
+      </Card>
+      <Badges real="the admission run on the ten cases and the gate criteria" seeded="the people and their roles" />
     </>
   );
 }
@@ -609,7 +654,7 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
                 <p className="text-base">{summary}</p>
               </Card>
             ) : null}
-            {item.id === "I1" ? <Handoff d={d} /> : item.id === "I2" ? <Growth d={d} approved={approved} onApprove={approveAction} /> : <OpenWeights />}
+            {item.id === "I1" ? <Handoff d={d} /> : item.id === "I2" ? <Growth d={d} approved={approved} onApprove={approveAction} /> : <OpenWeights d={d} />}
             {preset ? <Presets item={preset} draft={d.presets.status.startsWith("draft")} /> : null}
             <Discussion s={team!} draft={d.script.status.startsWith("draft")} />
             <Call
