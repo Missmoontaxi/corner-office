@@ -7,6 +7,8 @@ import type { Rect } from "@/lib/scene/layout";
 import { ROOM_LABELS, room, roomManifest } from "@/lib/room/scene";
 import type { MeetingData } from "@/lib/room/meeting";
 import type { RoomExtras } from "@/lib/room/room-extras";
+import type { RoomRun } from "@/lib/team/runs";
+import { modelName } from "@/lib/desk/shared";
 import { Dialog, CloseButton } from "../desk/Dialog";
 import { ActionItems, FollowUp, Minutes } from "./parts";
 import Meeting, { meetingDay } from "./Meeting";
@@ -28,16 +30,17 @@ const WIDE_ART = `${BASE}-wide-${roomManifest.version}.webp`;
 // door goes back to the office. The open laptop's run sheet lands with the Engine Room rows.
 const OPENS_MEETING = new Set(["display", "agenda"]);
 
-type PanelId = "speakerphone" | "sticky_notes" | "whiteboard" | "pastry_box";
+type PanelId = "speakerphone" | "sticky_notes" | "whiteboard" | "pastry_box" | "open_laptop";
 const PANELS: Record<PanelId, { label: string; title: string; does: string }> = {
   speakerphone: { label: "Speakerphone, read the minutes", title: "Minutes", does: "Read the minutes" },
   sticky_notes: { label: "Sticky notes, the action items", title: "Action items", does: "The action items" },
   whiteboard: { label: "Whiteboard, this quarter's roadmap", title: "Roadmap", does: "This quarter's roadmap" },
   pastry_box: { label: "Pastry box", title: "Pastry box", does: "The room's easter egg" },
+  open_laptop: { label: "Open laptop, the run sheet", title: "Run sheet", does: "The run sheet" },
 };
 const isPanel = (id: string): id is PanelId => id in PANELS;
 
-export default function RoomScene({ meeting, extras }: { meeting: MeetingData; extras: RoomExtras }) {
+export default function RoomScene({ meeting, extras, runs }: { meeting: MeetingData; extras: RoomExtras; runs: RoomRun[] }) {
   const router = useRouter();
   const size = useSyncExternalStore(subscribe, readSize, () => "");
   const [said, setSaid] = useState("");
@@ -145,7 +148,7 @@ export default function RoomScene({ meeting, extras }: { meeting: MeetingData; e
         <Meeting d={meeting} onClose={() => setOpen(false)} />
       </Dialog>
       <Dialog open={!!panel} onClose={() => setPanel(null)} label={panel ? PANELS[panel].title : ""} className="h-[100dvh] w-[100vw] sm:h-auto sm:max-h-[92dvh] sm:w-[min(640px,96vw)] sm:rounded-2xl">
-        {panel ? <HotspotPanel id={panel} meeting={meeting} extras={extras} onClose={() => setPanel(null)} /> : null}
+        {panel ? <HotspotPanel id={panel} meeting={meeting} extras={extras} runs={runs} onClose={() => setPanel(null)} /> : null}
       </Dialog>
       <Dialog open={listOpen} onClose={() => setListOpen(false)} label="In the room" className="h-[100dvh] w-[100vw] sm:h-auto sm:max-h-[92dvh] sm:w-[min(520px,96vw)] sm:rounded-2xl">
         <div className="flex h-full flex-col bg-neutral-900 text-white">
@@ -178,7 +181,7 @@ export default function RoomScene({ meeting, extras }: { meeting: MeetingData; e
 
 // A focused view opened from a table object or the whiteboard. The agent panels wait on the chief of staff's first
 // run; the roadmap and the easter egg are seeded, so they show at once.
-function HotspotPanel({ id, meeting, extras, onClose }: { id: PanelId; meeting: MeetingData; extras: RoomExtras; onClose: () => void }) {
+function HotspotPanel({ id, meeting, extras, runs, onClose }: { id: PanelId; meeting: MeetingData; extras: RoomExtras; runs: RoomRun[]; onClose: () => void }) {
   const title = (itemId: string) => meeting.items.find((i) => i.id === itemId)?.title ?? itemId;
   const c = meeting.cos;
   const draft = extras.status.startsWith("draft");
@@ -191,6 +194,8 @@ function HotspotPanel({ id, meeting, extras, onClose }: { id: PanelId; meeting: 
       <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4">
         {id === "whiteboard" ? (
           <Roadmap r={extras.roadmap} titleOf={title} draft={draft} />
+        ) : id === "open_laptop" ? (
+          <RunSheet runs={runs} meeting={meeting} extras={extras} />
         ) : id === "pastry_box" ? (
           <EasterEgg lines={extras.easterEgg.lines} />
         ) : c ? (
@@ -241,6 +246,49 @@ function Roadmap({ r, titleOf, draft }: { r: RoomExtras["roadmap"]; titleOf: (id
           );
         })}
       </div>
+    </>
+  );
+}
+
+const usd = (micro: number) => `$${(micro / 1e6).toFixed(3)}`;
+
+function RunSheet({ runs, meeting, extras }: { runs: RoomRun[]; meeting: MeetingData; extras: RoomExtras }) {
+  const scripts = [
+    { name: "Team decisions and lines", status: meeting.script.status },
+    { name: "Preset answers", status: meeting.presets.status },
+    { name: "Whiteboard roadmap", status: extras.status },
+  ];
+  return (
+    <>
+      <p className="text-sm text-white/70">Which agents and scripts prepared this sync, from the app&apos;s own traces.</p>
+      <ul className="space-y-2">
+        {runs.length ? (
+          runs.map((r) => (
+            <li key={r.id} className="rounded-lg bg-white/[0.06] p-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="font-semibold">{r.name}</p>
+                <p className="shrink-0 text-xs text-white/60 tabular-nums">{usd(r.costMicroUsd)}, {r.seconds.toFixed(0)}s</p>
+              </div>
+              <p className="mt-0.5 text-xs text-white/55">{modelName(r.model)}. {r.task}.</p>
+              <p className="mt-1 text-sm">{r.passed ? "Must-pass checks pass" : "Must-pass checks fail"}. {r.checks.passed} of {r.checks.total} code checks. {r.guardrail}</p>
+            </li>
+          ))
+        ) : (
+          <li className="rounded-lg border border-dashed border-white/20 p-3 text-sm text-white/65">The agents&apos; runs arrive with the chief of staff&apos;s first run.</li>
+        )}
+        {scripts.map((s) => (
+          <li key={s.name} className="flex items-baseline justify-between gap-3 rounded-lg bg-black/20 p-3">
+            <p className="font-medium">{s.name}</p>
+            <p className="shrink-0 text-xs text-white/55">{s.status.startsWith("draft") ? "No model, draft" : "No model"}</p>
+          </li>
+        ))}
+      </ul>
+      <Link
+        href="/?open=engine"
+        className="inline-flex min-h-11 items-center rounded-lg bg-white/10 px-4 text-sm font-medium hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-300"
+      >
+        Open the Engine Room
+      </Link>
     </>
   );
 }
