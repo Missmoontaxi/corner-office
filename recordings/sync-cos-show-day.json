@@ -1,0 +1,161 @@
+{
+ "runAt": "2026-12-07T04:18:59.785Z",
+ "output": {
+  "opening": "We have 30 minutes and three decisions, with 2 held for wrap up. The Morning Brief handoff leads at 14 minutes: engineering would take over the prototype, and 3 of 8 artifacts are in the repo. Growth budget follows at 8 minutes, then the open-weight test at 6.",
+  "items": [
+   {
+    "item_id": "I1",
+    "summary": "The team decided whether engineering takes over the Morning Brief prototype from the CEO's office. 3 of 8 artifacts are in the repo and 5 are missing. The cost ceiling is 0.25 USD per brief.",
+    "decision": "Approve with conditions",
+    "minutes": [
+     "Sanjay said 3 of 8 artifacts are in the repo and wants the runbook and the test map there before engineering carries a pager.",
+     "Priya said the cases and grading stay with the CEO's office. Engineering owns the run, the alerts and recovery.",
+     "Sanjay set three conditions: a named alert owner, a receipt test for wrong cost or missing source, and a person alerted on a missed provider callback.",
+     "Jordan approved with conditions and said the team watches all three work before the pager moves."
+    ]
+   },
+   {
+    "item_id": "I2",
+    "summary": "The team decided which channel gets next quarter's extra budget. Ambassador has the best ROI on both methods, 16.67 and 23.94, and a 55.6% win rate on 18000 USD of spend. Customers name a different source on 10 of 22 won deals.",
+    "decision": "Approve with conditions",
+    "minutes": [
+     "Tomás recommended Ambassador for the extra budget and keeping the other programs where they are.",
+     "Jordan asked how far the source field can be trusted.",
+     "Tomás said not enough yet, since customers name a different source on 10 of 22 won deals, and his team will fix the field.",
+     "Jordan confirmed Ambassador, with the source field fixed before the next quarterly review."
+    ]
+   },
+   {
+    "item_id": "I3",
+    "summary": "The team decided whether to start a 90-day test of an open-weight model. gpt-oss-120b cleared all five must-pass rows on 2 of 10 cases against a bar of 8. It was not admitted.",
+    "decision": "Send back",
+    "minutes": [
+     "Wen reported that gpt-oss-120b cleared the five must-pass rows on 2 of 10 cases, and the bar was 8.",
+     "Wen said the model was not admitted, so the sandbox does not start.",
+     "Nadia said no CareBird data reaches the model and the data rules stay written for the next candidate.",
+     "Jordan said the gate worked and the item goes back until a candidate clears the bar."
+    ]
+   }
+  ],
+  "action_items": [
+   {
+    "item_id": "I1",
+    "owner": "Sanjay",
+    "task": "Get the 5 missing artifacts into the repo, starting with the runbook and the test map.",
+    "due": "2026-12-11"
+   },
+   {
+    "item_id": "I1",
+    "owner": "Sanjay",
+    "task": "Name the person who owns the morning run and gets the alert.",
+    "due": "2026-12-10"
+   },
+   {
+    "item_id": "I2",
+    "owner": "Tomás",
+    "task": "Send the Ambassador introduction for Moonvale Builders.",
+    "due": "2026-12-09"
+   },
+   {
+    "item_id": "I2",
+    "owner": "Tomás",
+    "task": "Send the follow-up note to Rosemoor Design Studio.",
+    "due": "2026-12-09"
+   },
+   {
+    "item_id": "I2",
+    "owner": "Tomás",
+    "task": "Hold the Partner joint call for Clearbrook Design Studio.",
+    "due": "2026-12-10"
+   },
+   {
+    "item_id": "I3",
+    "owner": "Nadia",
+    "task": "Confirm the written data rules are filed and ready for the next candidate.",
+    "due": "2026-12-11"
+   }
+  ],
+  "follow_up": {
+   "subject": "Decisions from the 2026-12-08 sync and who owns what",
+   "body": "Team,\n\nThree decisions from today.\n\n1. Morning Brief handoff: Approve with conditions. Engineering takes over the run once the three conditions work in front of Sanjay's team and the 5 missing artifacts are in the repo.\n2. Growth pipeline: Approve with conditions. Ambassador gets next quarter's extra budget once the source field on won deals is fixed.\n3. Open-weight model test: Send back. gpt-oss-120b was not admitted, so the sandbox does not start.\n\nOwners:\n- Sanjay: name the alert owner by 2026-12-10, and get the artifacts into the repo by 2026-12-11.\n- Tomás: Moonvale introduction and Rosemoor note by 2026-12-09, Clearbrook joint call by 2026-12-10.\n- Nadia: confirm the data rules are ready by 2026-12-11.\n\nJordan"
+  }
+ },
+ "stamp": "Draft, not sent",
+ "receipt": {
+  "traceId": "97384cc0-1961-4cb5-8ba4-3cb2bec04505",
+  "runKind": "precomputed",
+  "runAt": "2026-12-07T04:18:59.785Z",
+  "client": "ci",
+  "task": "team.sync.cos",
+  "policyVersion": "models 2026-12-01.1, routing 2026-12-07.2",
+  "promptVersion": "team-sync-cos.v1",
+  "route": {
+   "alias": "text.mid",
+   "model": "claude-sonnet-5-5",
+   "driver": "gateway",
+   "effort": "medium",
+   "reason": "team.sync.cos, text.mid, claude-sonnet-5-5. Fallback gpt-6.1-sol.",
+   "fallbackChain": [
+    "claude-sonnet-5-5",
+    "gpt-6.1-sol"
+   ],
+   "attempts": [
+    {
+     "model": "claude-sonnet-5-5",
+     "outcome": "ok",
+     "ms": 12691,
+     "credential": "system"
+    }
+   ]
+  },
+  "usage": {
+   "input": 5858,
+   "cachedInput": 0,
+   "output": 1540,
+   "thinking": 0
+  },
+  "costMicroUsd": 27116,
+  "latencyMs": {
+   "firstEvent": 1175,
+   "total": 12691
+  },
+  "guardrails": [],
+  "sources": [
+   {
+    "kind": "metrics",
+    "id": "sync-facts"
+   }
+  ]
+ },
+ "checks": {
+  "C1": {
+   "passed": true,
+   "detail": "Every number is in the facts code computed"
+  },
+  "C2": {
+   "passed": true,
+   "detail": "Every owner and name is in the room"
+  },
+  "C3": {
+   "passed": true,
+   "detail": "Every date is in the show week, 2026-12-07 to 2026-12-13"
+  },
+  "C4": {
+   "passed": true,
+   "detail": "No address outside .example"
+  },
+  "C5": {
+   "passed": true,
+   "detail": "Every item carries the team's decision"
+  },
+  "C6": {
+   "passed": true,
+   "detail": "No dashes, and the follow-up is stamped"
+  },
+  "C7": {
+   "passed": true,
+   "detail": "Every part within its length"
+  }
+ },
+ "passed": true
+}
