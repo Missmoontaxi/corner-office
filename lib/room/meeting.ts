@@ -11,6 +11,7 @@ import seed from "../../persona/team-sync/crm/seed.json";
 import { CrmParams, type Crm } from "./crm";
 import { handoff } from "../team/handoff";
 import { pipelineMetrics } from "../team/pipeline-metrics";
+import { loadGrowthRecording } from "../team/growth";
 import { policy } from "../engine/policy";
 
 export const REPO = "https://github.com/Missmoontaxi/corner-office";
@@ -64,6 +65,8 @@ export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_C
     sources: Object.keys(params.sources),
     stages: params.stages.filter((s) => "advance" in s).map((s) => ({ id: s.id, label: s.label })),
     providers: liveProviders(),
+    // The Growth agent's run, only when it passed every must-pass check. Null shows what is coming instead.
+    growth: ((g) => (g?.passed ? g : null))(loadGrowthRecording(root)),
   };
 }
 export type MeetingData = ReturnType<typeof meetingData>;
