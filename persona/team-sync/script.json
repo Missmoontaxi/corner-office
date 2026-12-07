@@ -1,0 +1,54 @@
+{
+  "status": "draft for Paula's content read Wed 12/9",
+  "note": "The people's lines and the team's decision on each agenda item, a seeded script that Claude drafts and Paula approves (Conference room spec 3.8). Speakers are cast IDs from persona/executive-life/cast.json. Every number in a line is checked against what code computes. A visitor sees the team's decision after making their own call, and the three Send back reasons are the presets a visitor can choose.",
+  "items": [
+    {
+      "id": "I1",
+      "lines": [
+        { "cast": "C03", "text": "3 of 8 artifacts are in the repo today. I want the runbook and the test map in there before my team carries a pager for this." },
+        { "cast": "C04", "text": "The cases and the grading stay with the CEO's office. Engineering owns the run, the alerts and recovery, and we keep owning what a good brief looks like." },
+        { "cast": "C03", "text": "Then three conditions. A named person gets the morning alert, a wrong cost or a missing source fails a receipt test, and a missed provider callback reaches a person while the booking stays unconfirmed." },
+        { "cast": "C02", "text": "Approve with conditions. We watch all three work before the pager moves." }
+      ],
+      "decision": {
+        "call": "Approve with conditions",
+        "reason": "Engineering takes over the morning run once the three conditions work in front of Sanjay's team and the 5 missing artifacts are in the repo.",
+        "conditions": [
+          "A named person owns the morning run and gets the alert",
+          "A wrong cost or a missing source fails a receipt test",
+          "A missed provider callback reaches a named person while the booking stays unconfirmed"
+        ]
+      },
+      "send_back_reasons": ["The runbook is not in the repo yet", "No one is named for the morning alert", "Rehearse a provider outage first"]
+    },
+    {
+      "id": "I2",
+      "lines": [
+        { "cast": "C06", "text": "Ambassador returns the most on won deals, on $18K of spend. I would put next quarter's extra budget there and keep the other programs where they are." },
+        { "cast": "C02", "text": "How much do we trust the source field behind that?" },
+        { "cast": "C06", "text": "Not enough yet. Customers name a different source on 10 of 22 won deals. My team fixes the field before the next quarterly review." },
+        { "cast": "C02", "text": "Then it is Ambassador, with the source field fixed first." }
+      ],
+      "decision": {
+        "call": "Approve with conditions",
+        "reason": "Ambassador gets next quarter's extra budget, and Tomás's team fixes the source field on won deals before the next quarterly review.",
+        "conditions": ["The source field on won deals is fixed before the next quarterly review"]
+      },
+      "send_back_reasons": ["Fix the source field first", "Ambassador's spend is too small to judge", "Show the returns by segment"]
+    },
+    {
+      "id": "I3",
+      "lines": [
+        { "cast": "C05", "text": "gpt-oss-120b cleared all five must-pass rows on 2 of 10 cases, and the bar was 8. It was not admitted, so the sandbox does not start." },
+        { "cast": "C07", "text": "Then no CareBird data reaches it. The data rules stay written and ready for the next candidate." },
+        { "cast": "C02", "text": "So the gate worked. We send it back and look again when a candidate clears the bar." }
+      ],
+      "decision": {
+        "call": "Send back",
+        "reason": "Not admitted. The sandbox does not start, and the next candidate run can admit it.",
+        "conditions": []
+      },
+      "send_back_reasons": ["Wait for a candidate that clears the bar", "Calibrate the judges against labels first", "Start with one task, not two"]
+    }
+  ]
+}
