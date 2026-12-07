@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ownerOnly } from "./gate";
 import RoomScene from "./RoomScene";
 import { meetingData } from "@/lib/room/meeting";
+import { roomExtras } from "@/lib/room/room-extras";
 import { readSyncSnapshot } from "@/lib/team/sync-snapshot";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +21,7 @@ export default async function Room() {
   return (
     <main>
       <h1 className="sr-only">Team sync</h1>
-      <RoomScene meeting={meetingData(undefined, undefined, snapshot)} />
+      <RoomScene meeting={meetingData(undefined, undefined, snapshot)} extras={roomExtras} />
     </main>
   );
 }
