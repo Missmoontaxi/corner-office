@@ -1,5 +1,5 @@
 {
-  "note": "The pieces on the wall, curated by hand (Midjourney has no official API). Build each with pnpm art:wall. Placard wording approved by Paula Thu 10/22, curation line Wed 12/2. The prompt is kept here for provenance and is not shown on the placard. Every visit hangs a random pair, one per frame, and visitors can shuffle (Paula, Wed 12/2). \"frame\" is a piece's home, used when a link names it. A piece with \"top_only\" never hangs in the lower frame, which the monitor partly covers.",
+  "note": "The pieces on the wall, curated by hand (Midjourney has no official API). Build each with pnpm art:wall. Placard wording approved by Paula Thu 10/22, curation line Wed 12/2. The prompt is kept here for provenance and is not shown on the placard. Every visit hangs a random pair, one per frame, and visitors can shuffle (Paula, Wed 12/2). \"frame\" is a piece's home, used when a link names it. A piece with \"top_only\" never hangs in the lower frame, which the monitor partly covers. A piece may set full_budget_kb to raise its own tap-view budget, only with Paula's yes.",
   "pieces": [
     {
       "id": "gm",
@@ -55,6 +55,44 @@
       "credit": "Paula McMahon with Midjourney",
       "made": "Dec 2026",
       "alt": "A small crowd of mushroom people in flat red, yellow, blue and cream shapes walking together across a black ground, one red cap dotted with white spots.",
+      "curation": "Each piece of this collection created custom and hung up by hand."
+    },
+    {
+      "id": "deepend",
+      "frame": "frame_large",
+      "title": "deep end",
+      "credit": "Paula McMahon with Midjourney",
+      "made": "Dec 2026",
+      "alt": "A sunlit coral reef seen from the sandy floor, rays of light falling through turquoise water onto schools of yellow, blue, orange and striped tropical fish swimming among pink, orange and purple coral.",
+      "curation": "Each piece of this collection created custom and hung up by hand."
+    },
+    {
+      "id": "jingle",
+      "frame": "frame_small",
+      "title": "jingle",
+      "credit": "Paula McMahon with Midjourney",
+      "made": "Dec 2026",
+      "alt": "A crowded city avenue at night in the holiday season, shoppers filling the wet street between buildings strung with white and pink lights and garlands, a lit spire rising at the far end under a dark blue sky.",
+      "curation": "Each piece of this collection created custom and hung up by hand.",
+      "full_budget_kb": 130,
+      "note": "Its painterly grain cannot reach the 90KB tap-view budget without turning muddy, so Paula allowed 130KB AVIF and 195KB WebP for this piece only (Sun 12/6). The tap view loads only on tap, so the first-load budget is unchanged."
+    },
+    {
+      "id": "landlord",
+      "frame": "frame_large",
+      "title": "landlord",
+      "credit": "Paula McMahon with Gemini",
+      "made": "Dec 2026",
+      "alt": "A painterly black cat with amber eyes sitting on a sunlit apartment windowsill between potted plants and a mug, backlit by golden late-afternoon light, with brick buildings and fire escapes in the city outside.",
+      "curation": "Each piece of this collection created custom and hung up by hand."
+    },
+    {
+      "id": "fresh",
+      "frame": "frame_large",
+      "title": "fresh",
+      "credit": "Paula McMahon with Gemini",
+      "made": "Dec 2026",
+      "alt": "A snowboarder's view looking down from the top of a bright powder bowl, the board's nose in the foreground and winding fresh tracks below, with jagged snowy peaks, a wide valley and a deep blue sky beyond.",
       "curation": "Each piece of this collection created custom and hung up by hand."
     }
   ]
