@@ -1,5 +1,5 @@
 {
-  "status": "draft, pending Paula",
+  "status": "approved by Paula Mon 12/7",
   "note": "The whiteboard roadmap and the pastry-box easter egg, a seeded draft Claude writes and Paula approves (Conference room spec 15). The roadmap places the three agenda items on this quarter's board and restates the team's own decisions, it adds none. The easter egg is light room copy. No model writes either, and nothing is stored.",
   "roadmap": {
     "quarter": "Q4 2026",
@@ -9,7 +9,7 @@
       { "id": "parked", "label": "Parked" }
     ],
     "items": [
-      { "item": "I2", "column": "now", "note": "Growth pipeline. The budget call is this week, with Ambassador ahead on won deals." },
+      { "item": "I2", "column": "now", "note": "Growth pipeline. Extra budget to the Ambassador program once the 'deal won' field is fixed." },
       { "item": "I1", "column": "flight", "note": "Morning Brief handoff. A 90 day pilot once the five repo gaps close and the three conditions hold." },
       { "item": "I3", "column": "parked", "note": "Open-weight model test. Sent back until a candidate clears the bar." }
     ]
