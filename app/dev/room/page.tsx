@@ -3,6 +3,7 @@ import { ownerOnly } from "@/app/sync/gate";
 import RoomScene from "@/app/sync/RoomScene";
 import { meetingData } from "@/lib/room/meeting";
 import { roomExtras } from "@/lib/room/room-extras";
+import { roomRuns } from "@/lib/team/runs";
 
 export const dynamic = "force-dynamic";
 
@@ -11,5 +12,5 @@ export const dynamic = "force-dynamic";
 export default async function RoomBench() {
   if (process.env.VERCEL_ENV === "production") notFound();
   if (process.env.VERCEL_ENV) await ownerOnly();
-  return <RoomScene meeting={meetingData()} extras={roomExtras} />;
+  return <RoomScene meeting={meetingData()} extras={roomExtras} runs={roomRuns()} />;
 }
