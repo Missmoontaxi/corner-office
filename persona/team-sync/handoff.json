@@ -17,12 +17,13 @@
    "lens": "dependency_management",
    "files": [
     "ARCHITECTURE.md",
-    "app/(executive-life)/",
+    "app/desk/",
     "lib/engine/",
     "package.json",
     "pnpm-lock.yaml",
     ".github/dependabot.yml",
-    "lib/engine/policy/models.yaml"
+    "lib/engine/policy/models.yaml",
+    "docs/adr/0001-stack-and-pin-rule.md"
    ]
   },
   {
@@ -41,7 +42,8 @@
    "lens": "error_handling",
    "files": [
     "lib/engine/contracts.ts",
-    "tests/contract/"
+    "lib/engine/checks.ts",
+    "lib/engine/checks.test.ts"
    ]
   },
   {
@@ -50,9 +52,9 @@
    "lens": "test_coverage",
    "files": [
     "evals/digest/",
-    "evals/results/latest.json",
-    ".github/workflows/evals-pr.yml",
-    ".github/workflows/evals-full.yml"
+    "evals/gate.ts",
+    ".github/workflows/eval-gate.yml",
+    ".github/workflows/digest-evals.yml"
    ]
   },
   {
@@ -61,8 +63,8 @@
    "lens": "observability",
    "files": [
     "lib/engine/trace.ts",
-    "lib/engine/receipt.ts",
-    "lib/engine/promote.ts"
+    "lib/engine/promote.ts",
+    "app/desk/EngineRoom.tsx"
    ]
   },
   {
