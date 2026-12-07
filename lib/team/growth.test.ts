@@ -77,6 +77,8 @@ describe("the Growth agent's input", () => {
 describe("code checks G1 to G8", () => {
   it("reads figures the way people write them", () => {
     expect(figures("$657K, 0.96x, 40%, Q1 and 1,319,000").map((f) => [f.n, f.unit])).toEqual([[657, "K"], [0.96, "X"], [40, "%"], [1319000, ""]]);
+    // A word after a number is not a unit, so 30 minutes is 30 and not 30 million.
+    expect(figures("30 minutes, 4 months, $2M").map((f) => [f.n, f.unit])).toEqual([[30, ""], [4, ""], [2, "M"]]);
   });
 
   it("G1 passes grounded numbers and fails an invented one", () => {
