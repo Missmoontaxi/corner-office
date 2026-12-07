@@ -94,6 +94,26 @@
       "made": "Dec 2026",
       "alt": "A snowboarder's view looking down from the top of a bright powder bowl, the board's nose in the foreground and winding fresh tracks below, with jagged snowy peaks, a wide valley and a deep blue sky beyond.",
       "curation": "Each piece of this collection created custom and hung up by hand."
+    },
+    {
+      "id": "orbit",
+      "frame": "frame_large",
+      "title": "orbit",
+      "credit": "Paula McMahon with Gemini",
+      "made": "Dec 2026",
+      "alt": "A vivid oil painting of planets circling on looping gold and pale-blue orbital rings against a nebula of magenta, purple and teal, scattered with stars and a comet. Ringed Saturn sits at the top right, banded Jupiter and the blue-and-green Earth lower down, and orange Mars to the upper left.",
+      "curation": "Each piece of this collection created custom and hung up by hand.",
+      "full_budget_kb": 130,
+      "note": "Its painterly oil grain cannot reach the 90KB tap-view budget without turning muddy, so Paula allowed 130KB AVIF and 195KB WebP for this piece only (Mon 12/7). The tap view loads only on tap, so the first-load budget is unchanged."
+    },
+    {
+      "id": "omakase",
+      "frame": "frame_small",
+      "title": "omakase",
+      "credit": "Paula McMahon with Gemini",
+      "made": "Dec 2026",
+      "alt": "A flat, brightly colored repeating illustration of sushi on a pale pink ground, with rows of salmon and shrimp nigiri, tamago, maki rolls, cone-shaped temaki hand rolls and roe-topped inside-out rolls, and small touches of wasabi, pickled ginger, soy dishes and chopsticks between them.",
+      "curation": "Each piece of this collection created custom and hung up by hand."
     }
   ]
 }

@@ -17,7 +17,7 @@ const nextConfig: NextConfig = {
       beforeFiles: [
         {
           source: "/",
-          has: [{ type: "query", key: "open", value: "(?<view>brief|ask|calendar|numbers|compare|engine|coffee|gm|cheers|king|corazon|transfer|funguys|deepend|jingle|landlord|fresh)" }],
+          has: [{ type: "query", key: "open", value: "(?<view>brief|ask|calendar|numbers|compare|engine|coffee|gm|cheers|king|corazon|transfer|funguys|deepend|jingle|landlord|fresh|orbit|omakase)" }],
           destination: "/office/:view",
         },
       ],
