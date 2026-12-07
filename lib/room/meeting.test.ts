@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { REPO, liveProviders, meetingData } from "./meeting";
+
+const planted = JSON.parse(fs.readFileSync("persona/team-sync/crm/notes/planted.json", "utf8")).body as string;
+
+describe("the meeting's data", () => {
+  const d = meetingData(process.cwd(), "0123456789abcdef");
+  const sent = JSON.stringify(d);
+
+  it("never carries the CRM's notes, the planted text or an outside address to the browser", () => {
+    expect(sent).not.toContain(planted.slice(0, 40));
+    expect(sent).not.toContain("hs_note_body");
+    expect(sent).not.toMatch(/@[a-z-]+\.(com|org|net)\b/);
+    expect(sent).not.toContain("outside.example");
+  });
+
+  it("names the three items, their owners and the chair from the shared cast", () => {
+    expect(d.items.map((i) => i.title)).toEqual(["Morning Brief handoff", "Growth pipeline", "Open-weight model test"]);
+    expect(d.items.map((i) => i.owner.name)).toEqual(["Sanjay", "Tomás", "Wen"]);
+    expect(d.chair.name).toBe("Jordan");
+    expect(d.people).toHaveLength(6);
+  });
+
+  it("links every artifact file at the pinned commit, as a folder or a file", () => {
+    const proto = d.handoff.artifacts.find((a) => a.id === "prototype")!;
+    expect(proto.links.find((l) => l.file === "lib/engine/")!.href).toBe(`${REPO}/tree/0123456789abcdef/lib/engine`);
+    expect(proto.links.find((l) => l.file === "package.json")!.href).toBe(`${REPO}/blob/0123456789abcdef/package.json`);
+    expect(d.handoff.sha).toBe("0123456");
+  });
+
+  it("marks an artifact a Gap when a file is missing, and its questions with it", () => {
+    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "room-"));
+    const none = meetingData(empty, "main");
+    expect(none.handoff.artifacts.every((a) => a.status === "Gap")).toBe(true);
+    expect(none.handoff.questions.every((q) => q.status === "Gap")).toBe(true);
+    const contracts = d.handoff.artifacts.find((a) => a.id === "data_contracts")!;
+    expect(contracts).toMatchObject({ status: "Ready", missing: [] });
+    expect(d.handoff.questions.find((q) => q.id === "Q2")!.status).toBe("Pending");
+  });
+
+  it("counts the makers serving live routes for the footer", () => {
+    expect(liveProviders()).toBe(2);
+    expect(d.providers).toBe(2);
+  });
+
+  it("brings the pipeline numbers and the open stages in order", () => {
+    expect(d.stages.map((s) => s.id)).toEqual(["sourced", "qualified", "discovery", "pilot", "proposal"]);
+    expect(d.pipeline.winRate.total).toMatchObject({ won: 22, lost: 33 });
+    expect(d.pipeline.prep?.hours_saved_quarter).toBe(54);
+  });
+});
