@@ -21,6 +21,7 @@
     "seed:check": "node scripts/check-seed.mjs",
     "seed:import": "python3 scripts/seed_from_sheet.py",
     "crm:generate": "tsx scripts/crm-generate.ts",
+    "sync:record": "tsx --env-file-if-exists=.env.local scripts/sync-record.ts",
     "graybox": "node scripts/graybox.mjs ../art/graybox",
     "test:viewport": "playwright test",
     "check:direct": "node scripts/check-direct-models.mjs",
