@@ -77,7 +77,15 @@ function Badges({ real, seeded, simulated }: { real: string; seeded: string; sim
   );
 }
 
-function Call({ itemId, title, options, value, onChange }: { itemId: string; title: string; options: string[]; value?: string; onChange: (v: string) => void }) {
+type ScriptItem = MeetingData["script"]["items"][number];
+const SEND_BACK = "Send back";
+
+const radio =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-white/10 px-3 text-sm has-[:checked]:bg-amber-200/20 has-[:checked]:ring-1 has-[:checked]:ring-amber-100/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300";
+
+// The visitor's call on an item. Send back asks for one of three preset reasons. Once a call is made, the team's
+// own decision and its reason appear beneath it, in one status message.
+function Call({ itemId, title, options, value, reason, team, onChange, onReason }: { itemId: string; title: string; options: string[]; value?: string; reason?: string; team: ScriptItem; onChange: (v: string) => void; onReason: (r: string) => void }) {
   return (
     <fieldset className="rounded-xl bg-white/[0.06] p-4">
       <legend className="sr-only">Your call on {title}</legend>
@@ -86,16 +94,152 @@ function Call({ itemId, title, options, value, onChange }: { itemId: string; tit
       </p>
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
-          <label key={o} className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-white/10 px-3 text-sm has-[:checked]:bg-amber-200/20 has-[:checked]:ring-1 has-[:checked]:ring-amber-100/50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-sky-300">
+          <label key={o} className={radio}>
             <input type="radio" name={`call-${itemId}`} value={o} checked={value === o} onChange={() => onChange(o)} className="accent-amber-200" />
             {o}
           </label>
         ))}
       </div>
-      <p role="status" className="mt-2 text-sm text-white/70">
-        {value ? `Your call is ${value}. The team's own decision joins the minutes once they are in.` : ""}
-      </p>
+      {value === SEND_BACK ? (
+        <fieldset className="mt-3">
+          <legend className="mb-2 text-sm text-white/75">Why send it back?</legend>
+          <div className="flex flex-wrap gap-2">
+            {team.sendBack.map((r) => (
+              <label key={r} className={radio}>
+                <input type="radio" name={`reason-${itemId}`} value={r} checked={reason === r} onChange={() => onReason(r)} className="accent-amber-200" />
+                {r}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+      <div role="status" className="mt-3 text-sm text-white/75">
+        {value ? (
+          <>
+            <p>
+              Your call is {value}
+              {value === SEND_BACK && reason ? `, because ${reason[0]!.toLowerCase()}${reason.slice(1)}` : ""}.{" "}
+              <span className="font-semibold text-white">The team&apos;s call was {team.decision.call}.</span> {team.decision.reason}
+            </p>
+            {team.decision.conditions.length ? (
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-white/70">
+                {team.decision.conditions.map((c) => (
+                  <li key={c}>{c}</li>
+                ))}
+              </ul>
+            ) : null}
+          </>
+        ) : null}
+      </div>
     </fieldset>
+  );
+}
+
+// What the people said on an item, a seeded script. People appear as quotes under their names, never as an agent.
+function Discussion({ s, draft }: { s: ScriptItem; draft: boolean }) {
+  return (
+    <Card title="In the room" note={draft ? "Seeded script, draft" : "Seeded script"}>
+      <ul className="space-y-3">
+        {s.lines.map((l, i) => (
+          <li key={i} className="flex gap-3">
+            <span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-200/15 text-sm font-bold text-amber-50 ring-1 ring-amber-100/30">
+              {l.name[0]}
+            </span>
+            <p className="min-w-0 text-base">
+              <span className="block text-sm font-semibold text-white/80">{l.name}</span>
+              <q className="text-white/90">{l.text}</q>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+type Cos = NonNullable<MeetingData["cos"]>;
+const cosChecks = (c: Cos) => {
+  const must = ["C1", "C2", "C3", "C4", "C5", "C6"];
+  return `${must.filter((id) => c.checks[id]?.passed).length} of ${must.length} code checks pass. Code checks only, the judged criteria come later.`;
+};
+
+function Wrap({ d, calls }: { d: MeetingData; calls: Calls }) {
+  const c = d.cos;
+  const title = (id: string) => d.items.find((i) => i.id === id)?.title ?? id;
+  const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+  return (
+    <>
+      <Card title="The decisions" note="The team's beside yours">
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead className="text-xs text-white/60">
+              <tr>
+                <th scope="col" className="py-1 pr-3 font-medium">Item</th>
+                <th scope="col" className="py-1 pr-3 font-medium">The team</th>
+                <th scope="col" className="py-1 font-medium">You</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.items.map((i) => {
+                const s = d.script.items.find((x) => x.id === i.id)!;
+                const mine = calls[i.id];
+                const why = calls[`${i.id}:reason`];
+                return (
+                  <tr key={i.id} className="border-t border-white/10 align-top">
+                    <th scope="row" className="py-2 pr-3 font-semibold">{i.title}</th>
+                    <td className="py-2 pr-3">{s.decision.call}</td>
+                    <td className="py-2">{mine ? `${mine}${mine === SEND_BACK && why ? `, ${why[0]!.toLowerCase()}${why.slice(1)}` : ""}` : "No call yet"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-white/55">Your calls stay in this browser tab.</p>
+      </Card>
+      {c ? (
+        <>
+          <Card title="Action items" note="Chief of staff agent">
+            <ul className="space-y-2">
+              {c.output.action_items.map((a, i) => (
+                <li key={i} className="rounded-lg bg-black/20 p-3 text-sm">
+                  <p className="text-base">{a.task}</p>
+                  <p className="mt-1 text-white/60">
+                    {a.owner}, due {day(a.due)}. From {title(a.item_id)}.
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Card>
+          <Card title="Follow-up to the team" note="Chief of staff agent">
+            <div className="rounded-md bg-white/[0.06] p-3 text-sm">
+              <p className="font-medium">{c.output.follow_up.subject}</p>
+              <p className="mt-1 whitespace-pre-line text-white/85">{c.output.follow_up.body}</p>
+            </div>
+            <p className="mt-2 text-xs font-semibold tracking-wide text-amber-100 uppercase">{c.stamp}</p>
+            <p className="mt-1 text-xs text-white/55">No send tool. A person reads it first.</p>
+          </Card>
+          <Card title="Minutes" note="Chief of staff agent">
+            <div className="space-y-3">
+              {c.output.items.map((i) => (
+                <section key={i.item_id}>
+                  <h4 className="text-sm font-semibold">
+                    {title(i.item_id)}, {i.decision}
+                  </h4>
+                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-white/85">
+                    {i.minutes.map((m) => (
+                      <li key={m}>{m}</li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+            <Receipt r={c.receipt} checks={cosChecks(c)} />
+          </Card>
+        </>
+      ) : (
+        <p className="rounded-xl border border-dashed border-white/20 p-4 text-sm text-white/65">The chief of staff&apos;s action items, minutes and follow-up draft arrive with its first run.</p>
+      )}
+    </>
   );
 }
 
@@ -410,6 +554,8 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
   const item = step >= 1 && step <= d.items.length ? d.items[step - 1]! : null;
   const total = d.items.reduce((n, i) => n + i.minutes, 0) + d.wrapUpMinutes;
   const title = step === 0 ? "Team sync" : item ? item.title : "Wrap-up";
+  const team = item ? d.script.items.find((s) => s.id === item.id) : undefined;
+  const summary = item ? d.cos?.output.items.find((i) => i.item_id === item.id)?.summary : undefined;
 
   return (
     <div className="flex h-full flex-col bg-neutral-900 text-white">
@@ -447,6 +593,12 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
             <p className="text-base text-white/85">
               {d.chair.name} chairs. Three decisions in {total} minutes, then the wrap-up.
             </p>
+            {d.cos ? (
+              <Card title="Opening" note="Chief of staff agent">
+                <p className="text-base">{d.cos.output.opening}</p>
+                <Receipt r={d.cos.receipt} checks={cosChecks(d.cos)} />
+              </Card>
+            ) : null}
             <Card title="On the agenda">
               <ol className="space-y-2">
                 {d.items.map((i, n) => (
@@ -482,24 +634,27 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
               {item.owner.name}, {item.owner.role}
               {item.with.length ? `, with ${item.with.map((w) => w.name).join(" and ")}` : ""}. {item.minutes} minutes.
             </p>
+            {summary ? (
+              <Card title="Summary" note="Chief of staff agent">
+                <p className="text-base">{summary}</p>
+              </Card>
+            ) : null}
             {item.id === "I1" ? <Handoff d={d} /> : item.id === "I2" ? <Growth d={d} approved={approved} onApprove={approveAction} /> : <OpenWeights />}
-            <Call itemId={item.id} title={item.title} options={d.calls} value={calls[item.id]} onChange={(v) => choose(item.id, v)} />
+            <Discussion s={team!} draft={d.script.status.startsWith("draft")} />
+            <Call
+              itemId={item.id}
+              title={item.title}
+              options={d.calls}
+              value={calls[item.id]}
+              reason={calls[`${item.id}:reason`]}
+              team={team!}
+              onChange={(v) => choose(item.id, v)}
+              onReason={(r) => choose(`${item.id}:reason`, r)}
+            />
           </>
         ) : null}
 
-        {step === last ? (
-          <Card title="Your calls">
-            <ul className="space-y-2">
-              {d.items.map((i) => (
-                <li key={i.id} className="flex items-baseline justify-between gap-3">
-                  <span>{i.title}</span>
-                  <span className="shrink-0 font-semibold">{calls[i.id] ?? "No call yet"}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-3 text-xs text-white/55">Your calls stay in this browser tab. The team&apos;s decisions, action items and the follow-up draft arrive with the agents.</p>
-          </Card>
-        ) : null}
+        {step === last ? <Wrap d={d} calls={calls} /> : null}
 
         <p className="pt-2 text-xs text-white/50">
           Fictional company, team and pipeline, seeded data. Real repo, traces and live models from {d.providers} providers. {BUILT_BY}.

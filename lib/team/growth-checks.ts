@@ -26,7 +26,7 @@ function numbersIn(v: unknown, out: number[] = []): number[] {
 
 // Numbers as people write them: "$657K", "0.96x", "40%", "1,319,000", "4.5". A token right after a letter, like
 // "Q1" or "G2", is a label, not a figure.
-const NUMBER = /(?<![A-Za-z0-9.])\$?(\d[\d,]*(?:\.\d+)?)\s?(%|x|K|M|k|m)?(?![\d])/g;
+const NUMBER = /(?<![A-Za-z0-9.])\$?(\d[\d,]*(?:\.\d+)?)\s?(%|(?:x|K|M|k|m)(?![A-Za-z]))?(?![\d])/g;
 export function figures(text: string) {
   return [...text.matchAll(NUMBER)].map((m) => ({ raw: m[0].trim(), n: Number(m[1]!.replace(/,/g, "")), unit: (m[2] ?? "").toUpperCase(), money: m[0].trim().startsWith("$") }));
 }
@@ -40,6 +40,12 @@ function grounded(f: { n: number; unit: string }, source: number[]) {
     const forms = f.unit === "K" ? [v / 1000] : f.unit === "M" ? [v / 1e6] : f.unit === "%" ? [v * 100, v] : [v];
     return forms.some((x) => [0, 1, 2].some((p) => near(roundTo(Math.abs(x), p), f.n)));
   });
+}
+
+// The figures in a text that are not among the input's values. The chief of staff's checks use this too.
+export function ungroundedFigures(text: string, input: unknown) {
+  const source = numbersIn(input);
+  return figures(text).filter((f) => !grounded(f, source));
 }
 
 // G1. Every number in the note appears in the metrics it was given.

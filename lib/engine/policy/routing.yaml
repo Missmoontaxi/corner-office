@@ -1,6 +1,6 @@
 # Task routing. Caps include thinking tokens. The brief and screen caps are the measured p95 times 1.5
 # from the 2026-10-14 spike (docs/spikes/2026-10-14-models-and-structured-output.md), approved by Paula Sun 10/18.
-version: 2026-12-07.1
+version: 2026-12-07.2
 modes: { fast: text.small, balanced: text.mid, deep: text.frontier }
 limits: { max_input_tokens: 20000 }
 tasks:
@@ -12,6 +12,7 @@ tasks:
   judge.ci:              { alias: text.small, cross_vendor: true, judge_for: { openai: claude-sonnet-5-5, anthropic: gpt-6.1-sol }, effort: low, max_output: 1600, total_ms: 60000 }  # offline. Haiku misread GPT briefs (Paula, Mon 10/19). Luna misread Claude briefs in tuning, so Sol (Paula, Mon 11/2)
   team.pipeline.note:    { alias: text.mid,   effort: medium, max_output: 1200 }  # Tuesday precompute, the room's item 2 (spec 6.4). Cap is a placeholder until measured
   team.pipeline.actions: { alias: text.mid,   effort: low,    max_output: 2400 }  # Tuesday precompute, three drafts. Cap is a placeholder until measured
+  team.sync.cos:         { alias: text.mid,   effort: medium, max_output: 4000 }  # Tuesday precompute, the chief of staff's opening, minutes, action items and follow-up (spec 3.8). Cap is a placeholder until measured
   eval.fixture:          { alias: text.frontier, effort: medium, max_output: 14000, total_ms: 240000 }  # offline, never visitor-facing; dense crisis days need room
 timeouts:
   first_event_ms: 8000     # floor; measured p95 was 5.1s (Opus)

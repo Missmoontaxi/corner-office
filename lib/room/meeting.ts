@@ -12,6 +12,8 @@ import { CrmParams, type Crm } from "./crm";
 import { handoff } from "../team/handoff";
 import { pipelineMetrics } from "../team/pipeline-metrics";
 import { loadGrowthRecording } from "../team/growth";
+import { loadCosRecording } from "../team/cos";
+import { script } from "../team/script";
 import { policy } from "../engine/policy";
 
 export const REPO = "https://github.com/Missmoontaxi/corner-office";
@@ -67,6 +69,10 @@ export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_C
     providers: liveProviders(),
     // The Growth agent's run, only when it passed every must-pass check. Null shows what is coming instead.
     growth: ((g) => (g?.passed ? g : null))(loadGrowthRecording(root)),
+    // The people's lines and the team's decisions, a seeded script Paula approves.
+    script: { status: script.status, items: script.items.map((s) => ({ id: s.id, lines: s.lines.map((l) => ({ ...person(l.cast), text: l.text })), decision: s.decision, sendBack: s.send_back_reasons })) },
+    // The chief of staff agent's run, only when it passed every must-pass check.
+    cos: ((c) => (c?.passed ? c : null))(loadCosRecording(root)),
   };
 }
 export type MeetingData = ReturnType<typeof meetingData>;

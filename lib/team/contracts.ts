@@ -40,3 +40,26 @@ export const NextActionsV1 = z.object({
     .length(3),
 });
 export type NextActionsV1 = z.infer<typeof NextActionsV1>;
+
+// The chief of staff agent's run for the whole sync (Conference room spec 3.8). The opening, a summary and minutes
+// for each item, the action items and one follow-up note to the team. Code checks every field before it publishes
+// (lib/team/cos-checks.ts), and code stamps the follow-up "Draft, not sent".
+export const SyncCosV1 = z.object({
+  opening: z.string().min(1),
+  items: z
+    .array(
+      z.object({
+        item_id: z.string(),
+        summary: z.string().min(1),
+        decision: z.string(),
+        minutes: z.array(z.string().min(1)).min(2).max(4),
+      }),
+    )
+    .length(3),
+  action_items: z
+    .array(z.object({ item_id: z.string(), owner: z.string(), task: z.string().min(1), due: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }))
+    .min(3)
+    .max(6),
+  follow_up: z.object({ subject: z.string().min(1), body: z.string().min(1) }),
+});
+export type SyncCosV1 = z.infer<typeof SyncCosV1>;
