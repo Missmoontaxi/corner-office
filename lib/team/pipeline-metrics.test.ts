@@ -8,6 +8,7 @@ import {
   createdThisWeek,
   funnel,
   pipelineMetrics,
+  prepSaved,
   velocity,
   weeklyDelta,
   weighted,
@@ -133,6 +134,12 @@ describe("pipeline metrics", () => {
     expect(attributionGap(tiny)).toEqual({ won: { differ: 0, of: 1 }, all: { differ: 2, of: 5 } });
   });
 
+  it("turns Paula's before and now into hours saved over the weeks so far", () => {
+    const b = { note: "t", prep_hours_week_before: 5, prep_minutes_week_now: 30 };
+    expect(prepSaved(tiny, { ...P, before: b })).toEqual({ hours_week_before: 5, minutes_week_now: 30, hours_saved_week: 4.5, hours_saved_quarter: 54, weeks: 12 });
+    expect(prepSaved(tiny, { ...P, before: undefined })).toBeNull();
+  });
+
   it("matches the numbers Paula approved for the seed on Thu 12/3", () => {
     const m = pipelineMetrics(seed, params);
     expect(m.model).toBe("No model used");
@@ -141,6 +148,7 @@ describe("pipeline metrics", () => {
     expect(m.coverage.weighted_open_usd).toBe(657_000);
     expect(m.weeklyDelta.stalled).toHaveLength(13);
     expect(m.attributionGap.won).toEqual({ differ: 10, of: 22 });
+    expect(m.prep).toMatchObject({ hours_week_before: 5, minutes_week_now: 30, hours_saved_quarter: 54 });
     // Every deal lands in exactly one source's funnel.
     expect(Object.values(m.funnel).reduce((n, f) => n + f.deals, 0)).toBe(seed.deals.length);
   });
