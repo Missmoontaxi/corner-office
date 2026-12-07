@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { DeskData } from "@/lib/desk/data";
+import type { RoomRun } from "@/lib/team/runs";
 import { modelName } from "@/lib/desk/shared";
 
 const usd = (micro: number) => `$${(micro / 1e6).toFixed(3)}`;
@@ -98,12 +100,54 @@ function ModelCards({ data, onCompare }: { data: DeskData; onCompare?: () => voi
   );
 }
 
+// The conference room's runs, for the owner only. The room stays hidden until it opens, so these load from the
+// owner-gated /api/owner rather than the public desk payload, and nothing shows for anyone else.
+function ConferenceRoom() {
+  const [rooms, setRooms] = useState<RoomRun[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/owner", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((o: { owner?: boolean; roomRuns?: RoomRun[] }) => live && o.owner && o.roomRuns?.length && setRooms(o.roomRuns))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (!rooms) return null;
+  return (
+    <Panel title="Conference room">
+      <p className="mb-2 text-white/60">Owner preview. The weekly team sync&apos;s agents, on the same engine as the brief.</p>
+      <ul className="space-y-2">
+        {rooms.map((r) => (
+          <li key={r.id} className="rounded-lg bg-black/20 p-3">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="font-medium">{r.name}</p>
+              <p className="shrink-0 text-xs text-white/55 tabular-nums">
+                {usd(r.costMicroUsd)}, {r.seconds.toFixed(0)}s
+              </p>
+            </div>
+            <p className="mt-0.5 text-xs text-white/50">
+              {modelName(r.model)}. {r.task}.
+            </p>
+            <p className="mt-1 text-white/80">
+              {r.passed ? "Must-pass checks pass" : "Must-pass checks fail"}. {r.checks.passed} of {r.checks.total} code checks. {r.guardrail}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 export function EngineRoom({ data, onCompare }: { data: DeskData; onCompare?: () => void }) {
   const r = data.receipt;
   const sc = data.scorecard;
   return (
     <div className="space-y-3">
       <h2 className="text-lg font-semibold">Engine Room</h2>
+
+      <ConferenceRoom />
 
       <Panel title="Router and cost">
         <p>
