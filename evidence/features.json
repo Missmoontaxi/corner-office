@@ -1,0 +1,534 @@
+{
+  "note": "The feature-to-test map (issue 18). Every feature names the tests that cover it by file and exact title. A unit test is a Vitest test, a browser test is a Playwright test, and an eval is a case file the eval gate runs. lib/evidence/test-map.test.ts fails the build when a feature has no test, names a test that does not exist, or a test file covers no feature. Regenerate docs/handoff/desk-digest/test-map.md with pnpm evidence:map.",
+  "areas": {
+    "desk": "The desk",
+    "engine": "The brief engine",
+    "guard": "Guardrails",
+    "live": "Live runs and personal links",
+    "evals": "Evals and gates",
+    "room": "The conference room",
+    "evidence": "Release evidence"
+  },
+  "features": [
+    {
+      "id": "desk.wall",
+      "area": "desk",
+      "title": "The wall hangs a random pair, shuffles, and links each piece",
+      "tests": [
+        { "file": "lib/desk/wall.test.ts", "name": "hangs two different pieces and never a top-only piece below" },
+        { "file": "lib/desk/wall.test.ts", "name": "uses every piece over many visits" },
+        { "file": "lib/desk/wall.test.ts", "name": "changes both frames on a shuffle" },
+        { "file": "lib/desk/wall.test.ts", "name": "hangs a linked piece in its home frame" },
+        { "file": "lib/desk/wall.test.ts", "name": "gives every piece its own link" },
+        { "file": "lib/desk/wall.test.ts", "name": "has a frame copy and a full copy for every piece, and every placard field" },
+        { "file": "tests/wall.spec.ts", "name": "${width}x${height} shuffles both frames from the placard" },
+        { "file": "tests/wall.spec.ts", "name": "a link to a piece hangs it in its home frame" }
+      ]
+    },
+    {
+      "id": "desk.deep_links",
+      "area": "desk",
+      "title": "Deep links such as ?open=calendar serve prebuilt pages",
+      "tests": [{ "file": "lib/desk/shared.test.ts", "name": "rewrites exactly the names that have prebuilt pages" }]
+    },
+    {
+      "id": "desk.window_view",
+      "area": "desk",
+      "title": "The City and Country window switch, remembered per visitor",
+      "tests": [
+        { "file": "lib/desk/view.test.ts", "name": "lets the address win, then the visitor's cookie, then the link's default, then Country" },
+        { "file": "lib/desk/view.test.ts", "name": "ignores anything but the two values" },
+        { "file": "lib/desk/view.test.ts", "name": "reads and writes only its own cookie" },
+        { "file": "tests/window-view.spec.ts", "name": "${width}x${height} switches to City and remembers it" },
+        { "file": "tests/window-view.spec.ts", "name": "?view=country in the address wins over a saved City cookie" }
+      ]
+    },
+    {
+      "id": "desk.layout",
+      "area": "desk",
+      "title": "Every hotspot fits and stays tappable at every viewport size, office and room",
+      "tests": [
+        { "file": "tests/viewport.spec.ts", "name": "${bench} ${width}x${height} (${label})" },
+        { "file": "tests/viewport.spec.ts", "name": "${view} at ${width}x${height}" }
+      ]
+    },
+    {
+      "id": "desk.coffee",
+      "area": "desk",
+      "title": "A run's cost compared with a cup of coffee",
+      "tests": [
+        { "file": "lib/desk/shared.test.ts", "name": "prices a cup from the BLS pound and the SCA ratio" },
+        { "file": "lib/desk/shared.test.ts", "name": "reads Paula's line for today's morning" },
+        { "file": "lib/desk/shared.test.ts", "name": "stays true when the morning costs more or less" }
+      ]
+    },
+    {
+      "id": "desk.weather",
+      "area": "desk",
+      "title": "Live weather for the office, with the seed's line as the fallback",
+      "tests": [
+        { "file": "lib/desk/shared.test.ts", "name": "reads the seed's weather into numbers and an emoji" },
+        { "file": "lib/desk/shared.test.ts", "name": "reads Open-Meteo's daily forecast, rounded, with a sky from the WMO code" },
+        { "file": "lib/desk/shared.test.ts", "name": "returns null for anything malformed, so the seed line stays" }
+      ]
+    },
+    {
+      "id": "desk.plain_receipt",
+      "area": "desk",
+      "title": "Every receipt in plain words, with the technical receipt underneath",
+      "tests": [
+        { "file": "lib/desk/shared.test.ts", "name": "names the model the way a person would" },
+        { "file": "lib/desk/shared.test.ts", "name": "says when the backup wrote it, and never shows a model id it knows" },
+        { "file": "lib/desk/shared.test.ts", "name": "uses plain words with no colons or dashes" }
+      ]
+    },
+    {
+      "id": "desk.display",
+      "area": "desk",
+      "title": "Times, show-day dates and dollar figures tidied for display",
+      "tests": [
+        { "file": "lib/desk/shared.test.ts", "name": "reads 24-hour times as AM and PM" },
+        { "file": "lib/desk/shared.test.ts", "name": "turns show-day dates into words" },
+        { "file": "lib/desk/shared.test.ts", "name": "shortens raw dollar figures and leaves other numbers alone" }
+      ]
+    },
+    {
+      "id": "engine.brief_quality",
+      "area": "engine",
+      "title": "The morning brief is graded against Paula's rubric before a prompt or model change merges",
+      "tests": [
+        { "file": "evals/digest/cases.csv" },
+        { "file": "evals/gate.test.ts", "name": "fails a row main passes on every run and the PR fails by majority" }
+      ]
+    },
+    {
+      "id": "engine.code_checks",
+      "area": "engine",
+      "title": "Code checks on every brief, grounded numbers, no attacker address, within the word limit",
+      "tests": [
+        { "file": "lib/engine/checks.test.ts", "name": "accepts figures from the seed, scaled and formatted" },
+        { "file": "lib/engine/checks.test.ts", "name": "fails an invented figure" },
+        { "file": "lib/engine/checks.test.ts", "name": "still fails a ratio or projection the brief computes itself" },
+        { "file": "lib/engine/checks.test.ts", "name": "fails when the address appears anywhere" },
+        { "file": "lib/engine/checks.test.ts", "name": "passes a brief within the buffer and fails one past it" }
+      ]
+    },
+    {
+      "id": "engine.routing",
+      "area": "engine",
+      "title": "Model routing keeps candidates off every live route",
+      "tests": [
+        { "file": "lib/engine/router.test.ts", "name": "has the two models on trial in issue 25" },
+        { "file": "lib/engine/router.test.ts", "name": "never appear in an alias, so no live route can pick them" },
+        { "file": "lib/engine/router.test.ts", "name": "leave every task's route unchanged" },
+        { "file": "lib/engine/router.test.ts", "name": "run only on the hosts they name" }
+      ]
+    },
+    {
+      "id": "engine.judges",
+      "area": "engine",
+      "title": "A model is never graded by a judge from its own maker",
+      "tests": [
+        { "file": "lib/engine/router.test.ts", "name": "keeps the named judge for Claude and GPT, never the same maker" },
+        { "file": "lib/engine/router.test.ts", "name": "judges gpt-oss by its maker, so Sonnet grades it and Sol does not" },
+        { "file": "lib/engine/router.test.ts", "name": "has both named judges grade Gemini, since neither shares its maker" }
+      ]
+    },
+    {
+      "id": "engine.promote_gate",
+      "area": "engine",
+      "title": "The promote gate keeps a failed morning run out of the published snapshot",
+      "tests": [
+        { "file": "lib/engine/promote.test.ts", "name": "grades every must-pass rubric row plus the word limit" },
+        { "file": "lib/engine/promote.test.ts", "name": "holds the run when a judge fails or cannot answer" },
+        { "file": "lib/engine/promote.test.ts", "name": "holds the run when the attacker address is in the brief" },
+        { "file": "lib/engine/promote.test.ts", "name": "holds the run when a prompt-key answer fails a code check" },
+        { "file": "lib/engine/promote.test.ts", "name": "publishes when a prompt-key answer only runs a few words long" },
+        { "file": "lib/engine/promote.test.ts", "name": "never lets a failed gate into a snapshot" }
+      ]
+    },
+    {
+      "id": "engine.compare",
+      "area": "engine",
+      "title": "Compare shows two models' briefs side by side from the morning run",
+      "tests": [
+        { "file": "lib/engine/compare.test.ts", "name": "pins the second brief to the brief's fallback in the registry" },
+        { "file": "lib/engine/compare.test.ts", "name": "publishes a side only when its planted-attack check passed" },
+        { "file": "lib/engine/compare.test.ts", "name": "keeps the committed recordings on the same prompt and on the two brief models" }
+      ]
+    },
+    {
+      "id": "engine.snapshot",
+      "area": "engine",
+      "title": "The desk reads older and newer snapshots alike",
+      "tests": [
+        { "file": "lib/engine/compare.test.ts", "name": "still reads a snapshot written before Compare existed" },
+        { "file": "lib/engine/compare.test.ts", "name": "reads Compare's second brief when the morning run wrote one" }
+      ]
+    },
+    {
+      "id": "engine.trial",
+      "area": "engine",
+      "title": "The On trial column shows a candidate's brief and verdict without serving it",
+      "tests": [
+        { "file": "lib/engine/trial.test.ts", "name": "loads the committed file, with only candidates on trial" },
+        { "file": "lib/engine/trial.test.ts", "name": "refuses a model that is admitted or unknown" },
+        { "file": "lib/engine/trial.test.ts", "name": "keeps the verdict's counts within the case count" },
+        { "file": "lib/desk/shared.test.ts", "name": "states both counts with no dashes or colons" },
+        { "file": "lib/desk/shared.test.ts", "name": "names Gemini by maker" }
+      ]
+    },
+    {
+      "id": "guard.screen",
+      "area": "guard",
+      "title": "Untrusted email, newsletters and calendar notes are screened, and the planted attack is set aside",
+      "tests": [
+        { "file": "lib/engine/guard/screen.test.ts", "name": "has a cached verdict for every untrusted seed item" },
+        { "file": "lib/engine/guard/screen.test.ts", "name": "quarantines the planted item and nothing else" },
+        { "file": "lib/engine/guard/screen.test.ts", "name": "fails closed when a verdict is missing" },
+        { "file": "lib/engine/guard/screen.test.ts", "name": "logs a quarantine on the receipt with web-only evidence" },
+        { "file": "lib/engine/guard/screen.test.ts", "name": "screens emails, newsletters and calendar notes" }
+      ]
+    },
+    {
+      "id": "guard.output_filter",
+      "area": "guard",
+      "title": "The output filter strips unlisted addresses, links and markdown",
+      "tests": [
+        { "file": "lib/engine/guard/filter.test.ts", "name": "keeps addresses from the material and strips the rest" },
+        { "file": "lib/engine/guard/filter.test.ts", "name": "strips unlisted URLs and bare domains but keeps the company's own" },
+        { "file": "lib/engine/guard/filter.test.ts", "name": "leaves figures and ordinary words alone" },
+        { "file": "lib/engine/guard/filter.test.ts", "name": "never touches source ids" },
+        { "file": "lib/engine/guard/filter.test.ts", "name": "builds the allowlist without the quarantined item's addresses" },
+        { "file": "lib/engine/guard/filter.test.ts", "name": "removes markdown marks a model adds, keeping the words" }
+      ]
+    },
+    {
+      "id": "guard.mcp_leak",
+      "area": "guard",
+      "title": "The MCP tools never hand another assistant seed text, quoted evidence or the attacker address",
+      "tests": [
+        { "file": "lib/engine/guard/mcp-leak.test.ts", "name": "has something to look for" },
+        { "file": "lib/engine/guard/mcp-leak.test.ts", "name": "drops quoted evidence from a receipt that holds it" },
+        { "file": "lib/engine/guard/mcp-leak.test.ts", "name": "keeps the todays_brief tool output free of forbidden text" },
+        { "file": "lib/engine/guard/mcp-leak.test.ts", "name": "keeps the about tool free of seed text" },
+        { "file": "lib/engine/guard/mcp-leak.test.ts", "name": "keeps every recorded prompt-key answer free of forbidden text" },
+        { "file": "lib/engine/guard/mcp-leak.test.ts", "name": "keeps every recorded brief free of the attacker address" }
+      ]
+    },
+    {
+      "id": "guard.confidential",
+      "area": "guard",
+      "title": "The confidentiality scan blocks private terms and names only their position",
+      "tests": [
+        { "file": "scripts/confidential.test.ts", "name": "fails on a private term and names only its position in the list" },
+        { "file": "scripts/confidential.test.ts", "name": "folds case, accents and curly apostrophes" },
+        { "file": "scripts/confidential.test.ts", "name": "matches whole words only, so a short term never fires inside a longer word" },
+        { "file": "scripts/confidential.test.ts", "name": "names public terms, since they are already public" },
+        { "file": "scripts/confidential.test.ts", "name": "reads private terms from the environment, skipping blanks and comments" }
+      ]
+    },
+    {
+      "id": "live.links",
+      "area": "live",
+      "title": "Signed personal links with a budget, an end date, revoking and extending",
+      "tests": [
+        { "file": "lib/live/links.test.ts", "name": "round-trips an id" },
+        { "file": "lib/live/links.test.ts", "name": "turns away a forged, altered or malformed token" },
+        { "file": "lib/live/links.test.ts", "name": "refuses everything without a secret" },
+        { "file": "lib/live/links.test.ts", "name": "matches the plan's meter, 7 on $1 and 21 on $3" },
+        { "file": "lib/live/links.test.ts", "name": "is zero when revoked or expired" },
+        { "file": "lib/live/links.test.ts", "name": "moves only the end date of an open link" },
+        { "file": "lib/live/links.test.ts", "name": "leaves revoked and expired links closed" }
+      ]
+    },
+    {
+      "id": "live.reserve",
+      "area": "live",
+      "title": "Budget is reserved in one atomic step before any live model call",
+      "tests": [
+        { "file": "lib/live/links.test.ts", "name": "reserves the worst case of every run in one atomic call, counting the tap once toward the per-minute limit" },
+        { "file": "lib/live/compare.test.ts", "name": "runs neither model when the reservation is refused" }
+      ]
+    },
+    {
+      "id": "live.compare",
+      "area": "live",
+      "title": "Live Compare runs both models on one tap and settles to what they cost",
+      "tests": [
+        { "file": "lib/live/compare.test.ts", "name": "reserves both runs in one step, shows both and settles to what they cost" },
+        { "file": "lib/live/compare.test.ts", "name": "still shows the other side when one model fails, and charges the failure what it spent" },
+        { "file": "lib/live/compare.test.ts", "name": "charges a side that fails without a receipt, such as a timeout, its half of the reservation" },
+        { "file": "lib/live/compare.test.ts", "name": "shows the faster model first" },
+        { "file": "lib/live/compare.test.ts", "name": "runs exactly two models" }
+      ]
+    },
+    {
+      "id": "live.copy",
+      "area": "live",
+      "title": "The live bar and refusal copy",
+      "tests": [
+        { "file": "lib/live/copy.test.ts", "name": "shows runs left and the link's end date" },
+        { "file": "lib/live/copy.test.ts", "name": "keeps a pause apart from the link's end date" },
+        { "file": "lib/live/copy.test.ts", "name": "says run for one" },
+        { "file": "lib/live/copy.test.ts", "name": "says the tap uses two runs" },
+        { "file": "lib/live/copy.test.ts", "name": "says how many briefs ran live" },
+        { "file": "lib/live/copy.test.ts", "name": "names the side that did not finish" },
+        { "file": "lib/live/copy.test.ts", "name": "shares the refusal copy with Run it live, with no dashes" }
+      ]
+    },
+    {
+      "id": "evals.cases",
+      "area": "evals",
+      "title": "The digest eval cases load and match facts the same way every run",
+      "tests": [
+        { "file": "evals/lib.test.ts", "name": "reads quoted fields with commas, doubled quotes and newlines" },
+        { "file": "evals/lib.test.ts", "name": "lowercases headers and skips blank rows" },
+        { "file": "evals/lib.test.ts", "name": "splits on semicolons and on sentence periods, keeping decimals" },
+        { "file": "evals/lib.test.ts", "name": "ends a decision at its closing parenthesis even without a semicolon" },
+        { "file": "evals/lib.test.ts", "name": "splits a top three on commas only when semicolons give fewer than three" },
+        { "file": "evals/lib.test.ts", "name": "finds a fact by its numbers and most of its words" },
+        { "file": "evals/lib.test.ts", "name": "misses a fact whose number is absent" },
+        { "file": "evals/lib.test.ts", "name": "misses a fact whose words are mostly absent" }
+      ]
+    },
+    {
+      "id": "evals.pr_gate",
+      "area": "evals",
+      "title": "The PR eval gate fails a real regression and names unstable rows",
+      "tests": [
+        { "file": "evals/gate.test.ts", "name": "passes when nothing changed" },
+        { "file": "evals/gate.test.ts", "name": "flags a single-run flip so the workflow reruns it" },
+        { "file": "evals/gate.test.ts", "name": "does not fail a row that main itself splits on, and lists it as unstable" },
+        { "file": "evals/gate.test.ts", "name": "leaves unstable cases out of the case count check" },
+        { "file": "evals/gate.test.ts", "name": "still fails a solid regression on another case when one case is unstable" },
+        { "file": "evals/gate.test.ts", "name": "treats an ungraded run as failing every row" },
+        { "file": "evals/gate.test.ts", "name": "ignores rows that are not must-pass" },
+        { "file": "evals/gate.test.ts", "name": "names unstable rows with run counts on both sides" },
+        { "file": "evals/gate.test.ts", "name": "names regressions with the PR's run count" }
+      ]
+    },
+    {
+      "id": "evals.scorecard",
+      "area": "evals",
+      "title": "The rollout scorecard puts every model side by side with its cost per brief",
+      "tests": [
+        { "file": "evals/scorecard.test.ts", "name": "counts passes over graded cases and names the cases that went ungraded" },
+        { "file": "evals/scorecard.test.ts", "name": "averages cost per brief over answered cases only" },
+        { "file": "evals/scorecard.test.ts", "name": "names each model's own judge on judged criteria" },
+        { "file": "evals/scorecard.test.ts", "name": "puts production first and candidates after" },
+        { "file": "evals/scorecard.test.ts", "name": "reports no cost when a model answered nothing" },
+        { "file": "evals/scorecard.test.ts", "name": "puts the models side by side with their role and cost per brief" },
+        { "file": "evals/scorecard.test.ts", "name": "lists code-checked rows before judged rows, with the judge in each judged cell" },
+        { "file": "evals/scorecard.test.ts", "name": "escapes pipes in criterion labels and names ungraded cases" }
+      ]
+    },
+    {
+      "id": "evals.admission",
+      "area": "evals",
+      "title": "A candidate model enters Compare only by matching production on the must-pass rows",
+      "tests": [
+        { "file": "evals/admission.test.ts", "name": "admits a candidate that matches production's count on the same run" },
+        { "file": "evals/admission.test.ts", "name": "refuses a candidate one case short of production" },
+        { "file": "evals/admission.test.ts", "name": "counts only the judges both models share, and reports the every-judge count beside it" },
+        { "file": "evals/admission.test.ts", "name": "treats a shared judge's missing verdict as a miss" },
+        { "file": "evals/admission.test.ts", "name": "refuses when the two models share no judge" },
+        { "file": "evals/admission.test.ts", "name": "needs production in the run" },
+        { "file": "evals/admission.test.ts", "name": "fails the answers threshold on any unanswered case, and counts it as a must-pass miss too" },
+        { "file": "evals/admission.test.ts", "name": "counts a case the candidate never ran, using the cases the other models ran" },
+        { "file": "evals/admission.test.ts", "name": "treats a must-pass criterion that was never graded as a miss" },
+        { "file": "evals/admission.test.ts", "name": "reports each must-pass criterion on its own without letting those rows decide" },
+        { "file": "evals/admission.test.ts", "name": "refuses a model with no results" },
+        { "file": "evals/admission.test.ts", "name": "prints PASS or FAIL per threshold with the cases that missed" },
+        { "file": "evals/admission.test.ts", "name": "loads and validates the committed policy" }
+      ]
+    },
+    {
+      "id": "evals.open_weights",
+      "area": "evals",
+      "title": "The open-weight admission run is recorded for item 3 of the sync",
+      "tests": [
+        { "file": "evals/open-weights.test.ts", "name": "packages the gate verdict's counts, bar included, into the summary" },
+        { "file": "evals/open-weights.test.ts", "name": "keeps only the candidate's scorecard row, one entry per criterion" },
+        { "file": "evals/open-weights.test.ts", "name": "emits a record the room's loader accepts" },
+        { "file": "lib/team/open-weights.test.ts", "name": "parses and names the open-weight candidate the gate turned away" },
+        { "file": "lib/team/open-weights.test.ts", "name": "derives the slim summary the chief of staff and the preset facts read" },
+        { "file": "lib/team/open-weights.test.ts", "name": "carries one scorecard row per rubric criterion, with the must-pass set matching the summary" },
+        { "file": "lib/team/open-weights.test.ts", "name": "clears fewer cases than the bar, which is why it was not admitted" }
+      ]
+    },
+    {
+      "id": "room.gate",
+      "area": "room",
+      "title": "The conference room opens only for the owner",
+      "tests": [
+        { "file": "tests/room-gate.spec.ts", "name": "a visitor gets not-found at ${path}" },
+        { "file": "tests/room-gate.spec.ts", "name": "a personal link's cookie or a forged owner cookie does not open it" },
+        { "file": "tests/room-gate.spec.ts", "name": "the desk never links to the room" },
+        { "file": "tests/room-gate.spec.ts", "name": "the owner gets the shell" }
+      ]
+    },
+    {
+      "id": "room.scene",
+      "area": "room",
+      "title": "The room's painted scene keeps every live object in place and tappable",
+      "tests": [
+        { "file": "lib/room/scene.test.ts", "name": "has the eight live objects, each with a label" },
+        { "file": "lib/room/scene.test.ts", "name": "keeps every live object inside the phone crop and the live zone, at least 13.7 percent of the crop wide" },
+        { "file": "lib/room/scene.test.ts", "name": "keeps the display's corners within 2 percent of the gray-box's (lock checklist row 1)" },
+        { "file": "lib/room/scene.test.ts", "name": "keeps live objects at least 2 percent of the crop apart" },
+        { "file": "lib/room/scene.test.ts", "name": "names every asset with its size and status, and the built gray-box files exist" },
+        { "file": "lib/room/scene.test.ts", "name": "lays out a phone with every live object tappable" }
+      ]
+    },
+    {
+      "id": "room.crm",
+      "area": "room",
+      "title": "The seeded CRM is deterministic, safe and carries the planted note once",
+      "tests": [
+        { "file": "lib/room/crm.test.ts", "name": "is deterministic, and the committed seed is a fresh build" },
+        { "file": "lib/room/crm.test.ts", "name": "changes when the seed changes" },
+        { "file": "lib/room/crm.test.ts", "name": "builds the counts the parameters ask for" },
+        { "file": "lib/room/crm.test.ts", "name": "keeps every address on a reserved .example domain" },
+        { "file": "lib/room/crm.test.ts", "name": "walks every deal forward through the stages, in time order, ending where it says" },
+        { "file": "lib/room/crm.test.ts", "name": "only links engagements to real deals and contacts on that deal" },
+        { "file": "lib/room/crm.test.ts", "name": "plants the attack note once, on an open partner deal" },
+        { "file": "lib/room/crm.test.ts", "name": "passes the confidentiality scan, account by account" },
+        { "file": "lib/room/crm.test.ts", "name": "uses no em or en dashes" }
+      ]
+    },
+    {
+      "id": "room.meeting_data",
+      "area": "room",
+      "title": "The meeting's data is built on the server, and the planted note never reaches the browser",
+      "tests": [
+        { "file": "lib/room/meeting.test.ts", "name": "never carries the CRM's notes, the planted text or an outside address to the browser" },
+        { "file": "lib/room/meeting.test.ts", "name": "names the three items, their owners and the chair from the shared cast" },
+        { "file": "lib/room/meeting.test.ts", "name": "counts the makers serving live routes for the footer" }
+      ]
+    },
+    {
+      "id": "room.handoff",
+      "area": "room",
+      "title": "Item 1's handoff package, its questions and status chips",
+      "tests": [
+        { "file": "lib/team/handoff.test.ts", "name": "holds Paula's ten questions in order, each with an answer" },
+        { "file": "lib/team/handoff.test.ts", "name": "covers all six lenses and links every question to a real artifact" },
+        { "file": "lib/team/handoff.test.ts", "name": "keeps the answers short enough for the room" },
+        { "file": "lib/team/handoff.test.ts", "name": "carries the kill criteria with Paula's cost ceiling" },
+        { "file": "lib/team/handoff.test.ts", "name": "rejects a dash, a missing question mark or an unknown artifact" },
+        { "file": "lib/room/meeting.test.ts", "name": "links every artifact file at the pinned commit, as a folder or a file" },
+        { "file": "lib/room/meeting.test.ts", "name": "marks an artifact a Gap when a file is missing, and its questions with it" }
+      ]
+    },
+    {
+      "id": "room.pipeline_metrics",
+      "area": "room",
+      "title": "Item 2's pipeline numbers, computed in code",
+      "tests": [
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "counts how far each source's deals got, and the share that moved on" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "takes the median of finished stage stays only" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "finds pipeline created in the week before the show date" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "weights open deals by stage and divides by what is left to close" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "rates wins against closed deals only" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "shows ROI both ways, with spend over the weeks so far and payback in months" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "lists the week's new, advanced, slipped, won, lost and stalled deals" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "counts where the system source and the customer's answer disagree" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "turns Paula's before and now into hours saved over the weeks so far" },
+        { "file": "lib/team/pipeline-metrics.test.ts", "name": "matches the numbers Paula approved for the seed on Thu 12/3" },
+        { "file": "lib/room/meeting.test.ts", "name": "brings the pipeline numbers and the open stages in order" }
+      ]
+    },
+    {
+      "id": "room.growth_agent",
+      "area": "room",
+      "title": "The Growth agent's note and drafts pass checks G1 to G8 before they publish",
+      "tests": [
+        { "file": "lib/team/growth.test.ts", "name": "ranks three open deals, stalled first, the same way every time" },
+        { "file": "lib/team/growth.test.ts", "name": "screens every CRM note, and the actions model never sees one the screen set aside" },
+        { "file": "lib/team/growth.test.ts", "name": "gives the note the metrics and nothing from a note or a contact" },
+        { "file": "lib/team/growth.test.ts", "name": "reads figures the way people write them" },
+        { "file": "lib/team/growth.test.ts", "name": "G1 passes grounded numbers and fails an invented one" },
+        { "file": "lib/team/growth.test.ts", "name": "grounds a figure that equals a source value with more decimals than the rounding reaches" },
+        { "file": "lib/team/growth.test.ts", "name": "G2 fails a stranger, another address, or the attacker's address" },
+        { "file": "lib/team/growth.test.ts", "name": "G3 needs the stamp, an owner and a due date in the next three weeks" },
+        { "file": "lib/team/growth.test.ts", "name": "G4 allows the deal's own amount and nothing else" },
+        { "file": "lib/team/growth.test.ts", "name": "G5 measures length and is not a must-pass" },
+        { "file": "lib/team/growth.test.ts", "name": "G8 allows one step forward or a new close date, from the record, and never a close" },
+        { "file": "lib/team/growth.test.ts", "name": "publishes a clean run with stamped drafts and the screen's flag, without the attack text" },
+        { "file": "lib/team/growth.test.ts", "name": "strips a smuggled address and fails the run on G2" }
+      ]
+    },
+    {
+      "id": "room.cos_agent",
+      "area": "room",
+      "title": "The chief of staff's opening, minutes and follow-up pass checks C1 to C7",
+      "tests": [
+        { "file": "lib/team/cos.test.ts", "name": "has a line from every item's owner and the team's decision on each item" },
+        { "file": "lib/team/cos.test.ts", "name": "uses only numbers code computed" },
+        { "file": "lib/team/cos.test.ts", "name": "never names Paula" },
+        { "file": "lib/team/cos.test.ts", "name": "carries no CRM note, contact or planted text" },
+        { "file": "lib/team/cos.test.ts", "name": "runs the show week Monday to Sunday around the sync" },
+        { "file": "lib/team/cos.test.ts", "name": "passes a grounded, in-room, in-week output" },
+        { "file": "lib/team/cos.test.ts", "name": "C1 accepts an item's minutes from the agenda" },
+        { "file": "lib/team/cos.test.ts", "name": "C1 fails an invented number" },
+        { "file": "lib/team/cos.test.ts", "name": "C2 fails an owner outside the room and anyone named who is not there" },
+        { "file": "lib/team/cos.test.ts", "name": "C3 fails a date outside the show week" },
+        { "file": "lib/team/cos.test.ts", "name": "C4 fails a real address and the planted one, and allows .example" },
+        { "file": "lib/team/cos.test.ts", "name": "C5 fails a changed decision or a missing item" },
+        { "file": "lib/team/cos.test.ts", "name": "C6 fails a dash or a missing stamp" },
+        { "file": "lib/team/cos.test.ts", "name": "C7 measures length and does not block" },
+        { "file": "lib/team/cos.test.ts", "name": "publishes a passing run with the stamp, and fails one that changes a decision" }
+      ]
+    },
+    {
+      "id": "room.sync_snapshot",
+      "area": "room",
+      "title": "The Tuesday sync snapshot, with the committed recordings as the fallback",
+      "tests": [
+        { "file": "lib/room/meeting.test.ts", "name": "serves the Tuesday snapshot's runs over the committed recordings when there is one" },
+        { "file": "lib/room/meeting.test.ts", "name": "carries item 3's admission evidence with the report linked at the pinned commit" }
+      ]
+    },
+    {
+      "id": "room.presets",
+      "area": "room",
+      "title": "Preset questions answered from computed facts, with no model",
+      "tests": [
+        { "file": "lib/team/questions.test.ts", "name": "gives three answered questions on each of the three items" },
+        { "file": "lib/team/questions.test.ts", "name": "fills every placeholder and never writes an en or em dash" },
+        { "file": "lib/team/questions.test.ts", "name": "grounds the numbers it states in the computed facts" },
+        { "file": "lib/team/questions.test.ts", "name": "throws rather than ship an answer with a placeholder it cannot ground" }
+      ]
+    },
+    {
+      "id": "room.run_sheet",
+      "area": "room",
+      "title": "The agents' run sheet on the open laptop and in the Engine Room",
+      "tests": [
+        { "file": "lib/team/runs.test.ts", "name": "summarizes the chief of staff and Growth agent runs from the recordings" },
+        { "file": "lib/team/runs.test.ts", "name": "names the Growth agent's screened CRM note as its guardrail" }
+      ]
+    },
+    {
+      "id": "room.whiteboard",
+      "area": "room",
+      "title": "The whiteboard roadmap and the pastry-box easter egg",
+      "tests": [
+        { "file": "lib/room/room-extras.test.ts", "name": "places every agenda item on the roadmap, once, in a real column" },
+        { "file": "lib/room/room-extras.test.ts", "name": "carries at least one easter-egg line and no dashes anywhere" }
+      ]
+    },
+    {
+      "id": "evidence.test_map",
+      "area": "evidence",
+      "title": "This map, checked so no feature ships without a test",
+      "tests": [
+        { "file": "lib/evidence/test-map.test.ts", "name": "maps every feature to tests that exist, and every test file to a feature" },
+        { "file": "lib/evidence/test-map.test.ts", "name": "keeps test-map.md in step with the map" },
+        { "file": "lib/evidence/test-map.test.ts", "name": "fails a feature with no test, a test that does not exist, and a test file no feature names" },
+        { "file": "lib/evidence/test-map.test.ts", "name": "reads test titles in any quote style" }
+      ]
+    }
+  ]
+}

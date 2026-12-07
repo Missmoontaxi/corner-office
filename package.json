@@ -24,6 +24,7 @@
     "sync:record": "tsx --env-file-if-exists=.env.local scripts/sync-record.ts",
     "sync:precompute": "tsx --env-file-if-exists=.env.local scripts/sync-precompute.ts",
     "sync:admission": "tsx scripts/record-admission.ts",
+    "evidence:map": "tsx scripts/test-map.ts",
     "graybox": "node scripts/graybox.mjs ../art/graybox",
     "test:viewport": "playwright test",
     "check:direct": "node scripts/check-direct-models.mjs",
