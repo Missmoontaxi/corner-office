@@ -1,9 +1,9 @@
 {
-  "status": "approved by Paula, Thu 12/3",
+  "status": "approved by Paula, Thu 12/3. Quarter moved one week earlier so the sync falls on Tue 12/8, by Paula, Sun 12/6",
   "note": "Numbers in the fictional CareBird B2B pipeline come from this file as a fixed seed. Round fictional values, typical stages and core channels. Regenerate with pnpm crm:generate after any edit.",
   "seed": 20261215,
   "quarter": {
-    "start": "2026-09-29",
+    "start": "2026-09-22",
     "weeks": 12,
     "show_week": 12,
     "target_usd": 2000000
