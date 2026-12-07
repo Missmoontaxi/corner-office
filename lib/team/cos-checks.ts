@@ -34,8 +34,9 @@ export const notFigures = (t: string) =>
     .replace(/\b[A-Za-z][\w.]*(?:-[\w.]+)+/g, " ");
 
 // C1. Every number appears in what code computed (H2 for item 1).
+// The agenda counts too, since the agent reads each item's minutes and question.
 export function c1NumbersGrounded(o: SyncCosV1, input: CosInput): CheckResult {
-  const bad = cosTexts(o).flatMap((t) => ungroundedFigures(notFigures(t), { facts: input.facts, meeting: input.meeting }));
+  const bad = cosTexts(o).flatMap((t) => ungroundedFigures(notFigures(t), { facts: input.facts, meeting: input.meeting, agenda: input.agenda }));
   const raw = [...new Set(bad.map((f) => f.raw))];
   return { passed: !raw.length, detail: raw.length ? `Not in the facts: ${raw.join(", ")}` : "Every number is in the facts code computed" };
 }

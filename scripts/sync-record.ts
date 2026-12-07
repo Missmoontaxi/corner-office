@@ -17,6 +17,8 @@ const attacker = planted.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)![0];
 function report(checks: Record<string, { passed: boolean; detail: string }>, passed: boolean, file: string, run: unknown) {
   for (const [id, c] of Object.entries(checks)) console.log(`${id} ${c.passed ? "pass" : "FAIL"}  ${c.detail}`);
   if (!passed) {
+    // Show what the model wrote, so the failing figure or name can be found without paying for another run.
+    console.error(JSON.stringify((run as { output?: unknown }).output ?? run, null, 1));
     console.error("A must-pass check failed, so nothing was written.");
     process.exit(1);
   }
