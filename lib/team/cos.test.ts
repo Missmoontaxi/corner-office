@@ -76,6 +76,10 @@ describe("code checks C1 to C7", () => {
     for (const r of [c1NumbersGrounded(good, input), c2People(good, input), c3Dates(good, input), c4Addresses(good, ATTACKER), c5Decisions(good, input), c6Style(good, COS_STAMP), c7Length(good)]) expect(r.passed, r.detail).toBe(true);
   });
 
+  it("C1 accepts an item's minutes from the agenda", () => {
+    expect(c1NumbersGrounded(tweak((o) => (o.opening += " The handoff leads at 14 minutes.")), input).passed).toBe(true);
+  });
+
   it("C1 fails an invented number", () => {
     expect(c1NumbersGrounded(tweak((o) => (o.items[1]!.summary = "Ambassador grew 37% this week.")), input)).toMatchObject({ passed: false, detail: expect.stringContaining("37%") });
   });
