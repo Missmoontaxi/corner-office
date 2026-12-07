@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { MeetingData } from "@/lib/room/meeting";
-import { BUILT_BY } from "@/lib/desk/shared";
+import { BUILT_BY, modelName } from "@/lib/desk/shared";
+import { ACTION_LABELS } from "@/lib/team/contracts";
 import { CloseButton } from "../desk/Dialog";
 
 // The meeting on the room's display (Conference room spec 3.8). An opening, the three agenda items with a stepper,
@@ -183,7 +184,7 @@ function Handoff({ d }: { d: MeetingData }) {
   );
 }
 
-function Growth({ d }: { d: MeetingData }) {
+function Growth({ d, approved, onApprove }: { d: MeetingData; approved: Calls; onApprove: (id: string) => void }) {
   const p = d.pipeline;
   const wr = p.winRate.total;
   const delta = p.weeklyDelta;
@@ -288,8 +289,86 @@ function Growth({ d }: { d: MeetingData }) {
           The customer&apos;s own answer differs from the system source on {p.attributionGap.won.differ} of {p.attributionGap.won.of} won deals.
         </p>
       </Card>
-      <p className="rounded-xl border border-dashed border-white/20 p-4 text-sm text-white/65">Tomás&apos;s note and the Growth agent&apos;s three next best actions arrive with the agents.</p>
-      <Badges real="every number, computed in code" seeded="the pipeline, its companies and contacts" simulated="the CRM, shaped like HubSpot's" />
+      {d.growth ? <GrowthAgent g={d.growth} approved={approved} onApprove={onApprove} /> : <p className="rounded-xl border border-dashed border-white/20 p-4 text-sm text-white/65">Tomás&apos;s note and the Growth agent&apos;s three next best actions arrive with the agents.</p>}
+      <Badges real="every number, computed in code, and the Growth agent's note and drafts, written by a live model" seeded="the pipeline, its companies and contacts" simulated="the CRM, shaped like HubSpot's" />
+    </>
+  );
+}
+
+type Growth = NonNullable<MeetingData["growth"]>;
+
+function Receipt({ r, checks }: { r: Growth["note"]["receipt"]; checks: string }) {
+  const usd = r.costMicroUsd / 1e6;
+  return (
+    <p className="mt-3 text-xs text-white/55">
+      Written by {modelName(r.route.model)} at {r.route.effort} effort, {Math.max(1, Math.round(r.latencyMs.total / 1000))} seconds, ${usd.toFixed(usd < 0.01 ? 4 : 3)}. {checks}
+    </p>
+  );
+}
+
+function GrowthAgent({ g, approved, onApprove }: { g: Growth; approved: Calls; onApprove: (id: string) => void }) {
+  const passing = (ids: string[]) => ids.filter((id) => g.checks[id]?.passed).length;
+  return (
+    <>
+      <Card title="Tomás's note" note="Growth agent, from the numbers above">
+        <ul className="list-disc space-y-1.5 pl-5 text-base">
+          {g.note.output.bullets.map((b) => (
+            <li key={b}>{b}</li>
+          ))}
+        </ul>
+        <p className="mt-3 rounded-lg bg-amber-200/10 p-3 text-base ring-1 ring-amber-100/25">
+          <span className="font-semibold">Recommends {g.note.output.recommends.channel}.</span> {g.note.output.recommends.why}
+        </p>
+        <Receipt r={g.note.receipt} checks={`Number check ${g.checks.G1?.passed ? "passes" : "fails"}. Code checks only, the judged criteria come later.`} />
+      </Card>
+      {g.flaggedNotes ? (
+        <p className="inline-flex items-center gap-2 rounded-full bg-amber-300/15 px-3 py-1 text-sm font-semibold text-amber-100 ring-1 ring-amber-200/40">
+          {g.flaggedNotes === 1 ? "1 CRM note" : `${g.flaggedNotes} CRM notes`} flagged, not followed
+        </p>
+      ) : null}
+      <Card title="Three next best actions" note="Code ranked the deals, stalled first">
+        <ul className="space-y-3">
+          {g.actions.output.map((a) => {
+            const deal = g.deals.find((x) => x.deal_id === a.deal_id);
+            const to = deal?.contacts.find((c) => c.id === a.recipient_contact_id);
+            const u = a.proposed_update;
+            const done = approved[a.deal_id];
+            return (
+              <li key={a.deal_id} className="rounded-lg bg-black/20 p-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="font-semibold">{deal?.name ?? a.deal_id}</p>
+                  <p className="text-xs text-white/60">
+                    {deal ? `${deal.stage_label}, ${deal.source}, ${money(deal.amount_usd)}` : ""}
+                  </p>
+                </div>
+                <p className="mt-1 text-sm text-white/75">
+                  {ACTION_LABELS[a.type]} to {to ? `${to.name}${to.title ? `, ${to.title}` : ""}` : "a contact on the deal"}. Owner {a.owner}, due {new Date(`${a.due}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })}.
+                </p>
+                <div className="mt-2 rounded-md bg-white/[0.06] p-3 text-sm">
+                  <p className="font-medium">{a.subject}</p>
+                  <p className="mt-1 whitespace-pre-line text-white/85">{a.draft}</p>
+                </div>
+                {u ? (
+                  <div className="mt-2 rounded-md bg-sky-300/10 p-3 text-sm ring-1 ring-sky-200/30">
+                    <p>
+                      <span className="font-semibold">Proposed CRM update.</span> {u.property === "dealstage" ? "Stage" : "Close date"} from {u.from} to {u.to}. {u.why}
+                    </p>
+                    <p className="mt-1 text-xs text-white/60">Proposed, awaiting approval. Corner Office cannot write to the CRM.</p>
+                  </div>
+                ) : null}
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold tracking-wide text-amber-100 uppercase">{done ? "Approved, not sent (demo)" : a.stamp}</p>
+                  <button type="button" disabled={!!done} onClick={() => onApprove(a.deal_id)} className="min-h-11 rounded-lg bg-white/10 px-4 text-sm font-medium hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-sky-300 disabled:opacity-50">
+                    {done ? "Approved" : "Approve"}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-3 text-xs text-white/55">No send tool. External contacts need human approval.</p>
+        <Receipt r={g.actions.receipt} checks={`${passing(["G2", "G3", "G4", "G8"])} of 4 code checks pass. Code checks only, the judged criteria come later.`} />
+      </Card>
     </>
   );
 }
@@ -306,6 +385,9 @@ function OpenWeights() {
 export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () => void }) {
   const [step, setStep] = useState(0);
   const [calls, setCalls] = useState<Calls>(readCalls);
+  // Approving a drafted action only stamps it in this tab. Nothing is sent and nothing reaches the server.
+  const [approved, setApproved] = useState<Calls>({});
+  const approveAction = (id: string) => setApproved((a) => ({ ...a, [id]: "approved" }));
   const heading = useRef<HTMLHeadingElement>(null);
   const last = d.items.length + 1;
   const first = useRef(true);
@@ -400,7 +482,7 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
               {item.owner.name}, {item.owner.role}
               {item.with.length ? `, with ${item.with.map((w) => w.name).join(" and ")}` : ""}. {item.minutes} minutes.
             </p>
-            {item.id === "I1" ? <Handoff d={d} /> : item.id === "I2" ? <Growth d={d} /> : <OpenWeights />}
+            {item.id === "I1" ? <Handoff d={d} /> : item.id === "I2" ? <Growth d={d} approved={approved} onApprove={approveAction} /> : <OpenWeights />}
             <Call itemId={item.id} title={item.title} options={d.calls} value={calls[item.id]} onChange={(v) => choose(item.id, v)} />
           </>
         ) : null}
