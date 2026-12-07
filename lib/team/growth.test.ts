@@ -83,6 +83,9 @@ describe("code checks G1 to G8", () => {
     expect(g1NumbersGrounded(note, noteInput(metrics)).passed).toBe(true);
     const bad = { ...note, bullets: [note.bullets[0]!, "Partner grew 37% this week.", note.bullets[2]!] };
     expect(g1NumbersGrounded(bad, noteInput(metrics))).toMatchObject({ passed: false, detail: expect.stringContaining("37%") });
+    // A negative return in the metrics is grounded however the sign is written.
+    const neg = { ...note, bullets: [note.bullets[0]!, "Event returns -0.27x won only, a loss of 27% on spend.", note.bullets[2]!] };
+    expect(g1NumbersGrounded(neg, noteInput(metrics)).passed).toBe(true);
   });
 
   it("G2 fails a stranger, another address, or the attacker's address", () => {

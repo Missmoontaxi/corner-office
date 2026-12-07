@@ -34,10 +34,11 @@ export function figures(text: string) {
 const near = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 const roundTo = (v: number, p: number) => Math.round(v * 10 ** p) / 10 ** p;
 // Whether a written figure is one of the source values, allowing the usual ways of rounding and scaling it.
+// Signs are compared by size, since a note writes a negative return as "-0.27x" or "a loss of 27%".
 function grounded(f: { n: number; unit: string }, source: number[]) {
   return source.some((v) => {
     const forms = f.unit === "K" ? [v / 1000] : f.unit === "M" ? [v / 1e6] : f.unit === "%" ? [v * 100, v] : [v];
-    return forms.some((x) => [0, 1, 2].some((p) => near(roundTo(x, p), f.n)));
+    return forms.some((x) => [0, 1, 2].some((p) => near(roundTo(Math.abs(x), p), f.n)));
   });
 }
 
