@@ -3,6 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { REPO, liveProviders, meetingData } from "./meeting";
+import { loadCosRecording } from "../team/cos";
+import { loadGrowthRecording } from "../team/growth";
 
 const planted = JSON.parse(fs.readFileSync("persona/team-sync/crm/notes/planted.json", "utf8")).body as string;
 
@@ -44,6 +46,17 @@ describe("the meeting's data", () => {
   it("counts the makers serving live routes for the footer", () => {
     expect(liveProviders()).toBe(2);
     expect(d.providers).toBe(2);
+  });
+
+  it("serves the Tuesday snapshot's runs over the committed recordings when there is one", () => {
+    const growth = loadGrowthRecording()!;
+    const cos = { ...loadCosRecording()!, runAt: "2099-01-01T00:00:00.000Z" };
+    const snap = { kind: "sync-snapshot" as const, version: 1 as const, runAt: cos.runAt, growth, cos };
+    const withSnap = meetingData(process.cwd(), "main", snap);
+    expect(withSnap.cos?.runAt).toBe("2099-01-01T00:00:00.000Z");
+    expect(withSnap.growth).toBe(growth);
+    // With no snapshot it falls back to the committed recording, a freshly parsed run.
+    expect(meetingData().cos?.runAt).not.toBe("2099-01-01T00:00:00.000Z");
   });
 
   it("brings the pipeline numbers and the open stages in order", () => {

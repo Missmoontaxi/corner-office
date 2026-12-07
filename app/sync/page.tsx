@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ownerOnly } from "./gate";
 import RoomScene from "./RoomScene";
 import { meetingData } from "@/lib/room/meeting";
+import { readSyncSnapshot } from "@/lib/team/sync-snapshot";
 
 export const dynamic = "force-dynamic";
 
@@ -15,10 +16,11 @@ export async function generateMetadata(): Promise<Metadata> {
 // itself as well as the layout, so it stays closed even if the layout changes.
 export default async function Room() {
   await ownerOnly();
+  const snapshot = await readSyncSnapshot();
   return (
     <main>
       <h1 className="sr-only">Team sync</h1>
-      <RoomScene meeting={meetingData()} />
+      <RoomScene meeting={meetingData(undefined, undefined, snapshot)} />
     </main>
   );
 }

@@ -14,6 +14,9 @@ import { pipelineMetrics } from "../team/pipeline-metrics";
 import { loadGrowthRecording } from "../team/growth";
 import { loadCosRecording } from "../team/cos";
 import { script } from "../team/script";
+import { ADMISSION } from "../team/open-weights";
+import { fillPresets, questions as presetQuestions } from "../team/questions";
+import type { SyncSnapshot } from "../team/sync-snapshot";
 import { policy } from "../engine/policy";
 
 export const REPO = "https://github.com/Missmoontaxi/corner-office";
@@ -41,7 +44,7 @@ export function liveProviders() {
   return new Set([...live].map((m) => models.models[m]!.vendor)).size;
 }
 
-export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_COMMIT_SHA ?? "main") {
+export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_COMMIT_SHA ?? "main", snapshot: SyncSnapshot | null = null) {
   const at = (f: string) => `${REPO}/${f.endsWith("/") ? "tree" : "blob"}/${sha}/${f.replace(/\/$/, "")}`;
   const artifacts = handoff.artifacts.map((a) => {
     const s = artifactStatus(a.files, root);
@@ -53,6 +56,29 @@ export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_C
     return { ...q, lensLabel: handoff.lenses[q.lens], status: gap ? ("Gap" as const) : ("Pending" as const) };
   });
 
+  // The facts each item's preset answers draw on, the same numbers its cards show. The server fills the answers
+  // from these, so a preset answer can never state a number code did not compute.
+  const pipeline = pipelineMetrics(seed as unknown as Crm, CrmParams.parse(params));
+  const shaShort = sha === "main" ? "main" : sha.slice(0, 7);
+  const ready = artifacts.filter((a) => a.status === "Ready").length;
+  const money = (n: number) => (n >= 1_000_000 ? `$${(n / 1_000_000).toFixed(2)}M` : n >= 1000 ? `$${Math.round(n / 1000)}K` : `$${n}`);
+  const winRate = pipeline.winRate.total;
+  const cov = pipeline.coverage;
+  const presetFacts = {
+    I1: { ready: String(ready), total: String(artifacts.length), gaps: String(artifacts.length - ready), sha: shaShort, weeks: String(handoff.kill.pilot_weeks), ceiling: `$${handoff.kill.cost_ceiling_usd_per_brief}` },
+    I2: {
+      won: String(winRate.won),
+      closed: String(winRate.won + winRate.lost),
+      winRate: winRate.rate == null ? "no close rate yet" : `${Math.round(winRate.rate * 100)}%`,
+      attrDiffer: String(pipeline.attributionGap.won.differ),
+      attrOf: String(pipeline.attributionGap.won.of),
+      coverage: cov.coverage == null ? "over target" : `${cov.coverage.toFixed(2)}x`,
+      weightedOpen: money(cov.weighted_open_usd),
+      remaining: money(cov.remaining_usd),
+    },
+    I3: { candidate: ADMISSION.candidate, mustPass: String(ADMISSION.must_pass_rows), cleared: String(ADMISSION.cleared_cases), cases: String(ADMISSION.cases), bar: String(ADMISSION.bar_cases) },
+  };
+
   return {
     asOf: seed.asOf,
     slot: agenda.slot,
@@ -62,17 +88,20 @@ export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_C
     people: roster.people.map((p) => person(p.cast)),
     agents: roster.agents.map((a) => ({ id: a.id, name: a.name, owner: person(a.owner).name, model: a.model })),
     items: agenda.items.map((i) => ({ id: i.id, title: i.title, minutes: i.minutes, question: i.question, owner: person(i.owner), with: i.with.map(person) })),
-    handoff: { credit: handoff.credit, artifacts, questions, kill: handoff.kill, sha: sha === "main" ? "main" : sha.slice(0, 7) },
-    pipeline: pipelineMetrics(seed as unknown as Crm, CrmParams.parse(params)),
+    handoff: { credit: handoff.credit, artifacts, questions, kill: handoff.kill, sha: shaShort },
+    pipeline,
     sources: Object.keys(params.sources),
     stages: params.stages.filter((s) => "advance" in s).map((s) => ({ id: s.id, label: s.label })),
     providers: liveProviders(),
-    // The Growth agent's run, only when it passed every must-pass check. Null shows what is coming instead.
-    growth: ((g) => (g?.passed ? g : null))(loadGrowthRecording(root)),
+    // The Growth agent's run. The Tuesday snapshot when there is one, else the committed recording if it passed.
+    // Null shows what is coming instead.
+    growth: snapshot ? snapshot.growth : ((g) => (g?.passed ? g : null))(loadGrowthRecording(root)),
     // The people's lines and the team's decisions, a seeded script Paula approves.
     script: { status: script.status, items: script.items.map((s) => ({ id: s.id, lines: s.lines.map((l) => ({ ...person(l.cast), text: l.text })), decision: s.decision, sendBack: s.send_back_reasons })) },
-    // The chief of staff agent's run, only when it passed every must-pass check.
-    cos: ((c) => (c?.passed ? c : null))(loadCosRecording(root)),
+    // The preset questions a visitor can ask on each item, with answers the server filled from the item's facts.
+    presets: { status: presetQuestions.status, items: fillPresets(presetFacts) },
+    // The chief of staff agent's run. The Tuesday snapshot when there is one, else the committed recording.
+    cos: snapshot ? snapshot.cos : ((c) => (c?.passed ? c : null))(loadCosRecording(root)),
   };
 }
 export type MeetingData = ReturnType<typeof meetingData>;
