@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { MeetingData } from "@/lib/room/meeting";
-import { BUILT_BY, modelName } from "@/lib/desk/shared";
+import { BUILT_BY } from "@/lib/desk/shared";
 import { ACTION_LABELS } from "@/lib/team/contracts";
 import { CloseButton } from "../desk/Dialog";
+import { ActionItems, Card, cosChecks, FollowUp, Minutes, Receipt } from "./parts";
 
 // The meeting on the room's display (Conference room spec 3.8). An opening, the three agenda items with a stepper,
 // and the wrap-up. Every number arrives computed from the server. The visitor's calls stay in this browser tab.
@@ -35,18 +36,6 @@ const pct = (r: number | null) => (r == null ? "none closed" : `${Math.round(r *
 function Chip({ status }: { status: string }) {
   const tone = status === "Ready" ? "bg-emerald-400/15 text-emerald-100 ring-emerald-300/40" : status === "Gap" ? "bg-rose-400/15 text-rose-100 ring-rose-300/40" : "bg-white/10 text-white/75 ring-white/25";
   return <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${tone}`}>{status === "Pending" ? "Numbers pending" : status}</span>;
-}
-
-function Card({ title, children, note }: { title: string; children: React.ReactNode; note?: string }) {
-  return (
-    <section className="rounded-xl bg-white/[0.06] p-4">
-      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-xs font-semibold tracking-wide text-white/60 uppercase">{title}</h3>
-        {note ? <p className="text-xs text-white/50">{note}</p> : null}
-      </div>
-      {children}
-    </section>
-  );
 }
 
 function Who({ name, role, agent }: { name: string; role: string; agent?: boolean }) {
@@ -156,16 +145,9 @@ function Discussion({ s, draft }: { s: ScriptItem; draft: boolean }) {
   );
 }
 
-type Cos = NonNullable<MeetingData["cos"]>;
-const cosChecks = (c: Cos) => {
-  const must = ["C1", "C2", "C3", "C4", "C5", "C6"];
-  return `${must.filter((id) => c.checks[id]?.passed).length} of ${must.length} code checks pass. Code checks only, the judged criteria come later.`;
-};
-
 function Wrap({ d, calls }: { d: MeetingData; calls: Calls }) {
   const c = d.cos;
   const title = (id: string) => d.items.find((i) => i.id === id)?.title ?? id;
-  const day = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
   return (
     <>
       <Card title="The decisions" note="The team's beside yours">
@@ -198,43 +180,9 @@ function Wrap({ d, calls }: { d: MeetingData; calls: Calls }) {
       </Card>
       {c ? (
         <>
-          <Card title="Action items" note="Chief of staff agent">
-            <ul className="space-y-2">
-              {c.output.action_items.map((a, i) => (
-                <li key={i} className="rounded-lg bg-black/20 p-3 text-sm">
-                  <p className="text-base">{a.task}</p>
-                  <p className="mt-1 text-white/60">
-                    {a.owner}, due {day(a.due)}. From {title(a.item_id)}.
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </Card>
-          <Card title="Follow-up to the team" note="Chief of staff agent">
-            <div className="rounded-md bg-white/[0.06] p-3 text-sm">
-              <p className="font-medium">{c.output.follow_up.subject}</p>
-              <p className="mt-1 whitespace-pre-line text-white/85">{c.output.follow_up.body}</p>
-            </div>
-            <p className="mt-2 text-xs font-semibold tracking-wide text-amber-100 uppercase">{c.stamp}</p>
-            <p className="mt-1 text-xs text-white/55">No send tool. A person reads it first.</p>
-          </Card>
-          <Card title="Minutes" note="Chief of staff agent">
-            <div className="space-y-3">
-              {c.output.items.map((i) => (
-                <section key={i.item_id}>
-                  <h4 className="text-sm font-semibold">
-                    {title(i.item_id)}, {i.decision}
-                  </h4>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-white/85">
-                    {i.minutes.map((m) => (
-                      <li key={m}>{m}</li>
-                    ))}
-                  </ul>
-                </section>
-              ))}
-            </div>
-            <Receipt r={c.receipt} checks={cosChecks(c)} />
-          </Card>
+          <ActionItems c={c} titleOf={title} />
+          <FollowUp c={c} />
+          <Minutes c={c} titleOf={title} />
         </>
       ) : (
         <p className="rounded-xl border border-dashed border-white/20 p-4 text-sm text-white/65">The chief of staff&apos;s action items, minutes and follow-up draft arrive with its first run.</p>
@@ -440,15 +388,6 @@ function Growth({ d, approved, onApprove }: { d: MeetingData; approved: Calls; o
 }
 
 type Growth = NonNullable<MeetingData["growth"]>;
-
-function Receipt({ r, checks }: { r: Growth["note"]["receipt"]; checks: string }) {
-  const usd = r.costMicroUsd / 1e6;
-  return (
-    <p className="mt-3 text-xs text-white/55">
-      Written by {modelName(r.route.model)} at {r.route.effort} effort, {Math.max(1, Math.round(r.latencyMs.total / 1000))} seconds, ${usd.toFixed(usd < 0.01 ? 4 : 3)}. {checks}
-    </p>
-  );
-}
 
 function GrowthAgent({ g, approved, onApprove }: { g: Growth; approved: Calls; onApprove: (id: string) => void }) {
   const passing = (ids: string[]) => ids.filter((id) => g.checks[id]?.passed).length;
