@@ -529,6 +529,19 @@
         { "file": "lib/evidence/test-map.test.ts", "name": "fails a feature with no test, a test that does not exist, and a test file no feature names" },
         { "file": "lib/evidence/test-map.test.ts", "name": "reads test titles in any quote style" }
       ]
+    },
+    {
+      "id": "evidence.bundle",
+      "area": "evidence",
+      "title": "Every release carries a bundle of its tests, scans and latest evals",
+      "tests": [
+        { "file": "lib/evidence/bundle.test.ts", "name": "counts unit tests by file, relative to the repo, and names each failure" },
+        { "file": "lib/evidence/bundle.test.ts", "name": "counts browser tests through nested suites, with a retry that passed as passed" },
+        { "file": "lib/evidence/bundle.test.ts", "name": "reads a missing report as did not run, and the secret scan's findings as a count" },
+        { "file": "lib/evidence/bundle.test.ts", "name": "passes only when every part ran and every check is clean" },
+        { "file": "lib/evidence/bundle.test.ts", "name": "carries the latest committed eval run and admission run with their dates" },
+        { "file": "lib/evidence/bundle.test.ts", "name": "writes release notes in plain words with no dashes, and nothing from the CRM seed" }
+      ]
     }
   ]
 }
