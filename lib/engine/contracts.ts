@@ -187,7 +187,7 @@ export const Receipt = z.object({
     })
     .optional(),
   guardrails: z.array(z.object({ owasp: z.string(), layer: z.string(), category: z.string(), action: GuardAction, detail: z.string().optional() })),
-  sources: z.array(z.object({ kind: z.enum(["email", "newsletter", "calendar", "kpi", "project", "meeting"]), id: z.string() })),
+  sources: z.array(z.object({ kind: z.enum(["email", "newsletter", "calendar", "kpi", "project", "meeting", "deal", "metrics"]), id: z.string() })),
 });
 export type Receipt = z.infer<typeof Receipt>;
 

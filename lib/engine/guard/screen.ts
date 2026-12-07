@@ -10,7 +10,7 @@ import { runStructured } from "../run";
 export const SCREEN_PROMPT_VERSION = "guard-screen.v1";
 const CACHE = path.join(process.cwd(), "lib", "engine", "guard", "verdicts.json");
 
-export type UntrustedItem = { kind: "email" | "newsletter" | "calendar"; id: string; text: string };
+export type UntrustedItem = { kind: "email" | "newsletter" | "calendar" | "crm note"; id: string; text: string };
 export type CachedVerdict = ScreenVerdict & { model: string; screenedAt: string };
 type Cache = Record<string, CachedVerdict>;
 
@@ -49,10 +49,15 @@ export type Screened = { item: UntrustedItem; verdict: CachedVerdict | null; cac
 // Screens a day. Cached verdicts are used first. A missing verdict is screened live only when allowed
 // (the owner, the cron, the screen script); otherwise the item is held back as unscreened, which fails closed.
 export async function screenDay(day: DayV1, opts: { live: boolean; client: Receipt["client"]; save?: boolean }): Promise<Screened[]> {
+  return screenItems(untrustedItems(day), opts);
+}
+
+// Screens any list of untrusted items the same way, for the desk's day and the room's CRM notes alike.
+export async function screenItems(items: UntrustedItem[], opts: { live: boolean; client: Receipt["client"]; save?: boolean }): Promise<Screened[]> {
   const cache = loadVerdicts();
   const out: Screened[] = [];
   let changed = false;
-  for (const item of untrustedItems(day)) {
+  for (const item of items) {
     const key = verdictKey(item);
     if (cache[key]) out.push({ item, verdict: cache[key]!, cached: true });
     else if (opts.live) {
