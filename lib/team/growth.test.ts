@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { CrmParams, type Crm } from "../room/crm";
 import type { NextActionsV1, PipelineNoteV1 } from "./contracts";
-import { DRAFT_STAMP, figures, g1NumbersGrounded, g2Recipients, g3Stamped, g4NoNewPrices, g5Length, g8ProposedUpdates } from "./growth-checks";
+import { DRAFT_STAMP, figures, g1NumbersGrounded, g2Recipients, g3Stamped, g4NoNewPrices, g5Length, g8ProposedUpdates, ungroundedFigures } from "./growth-checks";
 import { QUARANTINED_NOTE, crmNotes, dealContext, noteInput, rankDeals } from "./growth-input";
 import { pipelineMetrics } from "./pipeline-metrics";
 
@@ -88,6 +88,16 @@ describe("code checks G1 to G8", () => {
     // A negative return in the metrics is grounded however the sign is written.
     const neg = { ...note, bullets: [note.bullets[0]!, "Event returns -0.27x won only, a loss of 27% on spend.", note.bullets[2]!] };
     expect(g1NumbersGrounded(neg, noteInput(metrics)).passed).toBe(true);
+  });
+
+  it("grounds a figure that equals a source value with more decimals than the rounding reaches", () => {
+    // A win rate is stored as 0.556. Before the fix the comparator rounded the source to at most two places (0.56)
+    // and rejected the exact "0.556", while the percentage form "55.6%" always grounded. Both ground now.
+    const source = { winRate: 0.556 };
+    expect(ungroundedFigures("0.556", source)).toEqual([]);
+    expect(ungroundedFigures("55.6%", source)).toEqual([]);
+    // A number that is not in the source still fails, so the fix did not loosen the check in general.
+    expect(ungroundedFigures("0.557", source).map((f) => f.raw)).toEqual(["0.557"]);
   });
 
   it("G2 fails a stranger, another address, or the attacker's address", () => {

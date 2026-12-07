@@ -38,7 +38,9 @@ const roundTo = (v: number, p: number) => Math.round(v * 10 ** p) / 10 ** p;
 function grounded(f: { n: number; unit: string }, source: number[]) {
   return source.some((v) => {
     const forms = f.unit === "K" ? [v / 1000] : f.unit === "M" ? [v / 1e6] : f.unit === "%" ? [v * 100, v] : [v];
-    return forms.some((x) => [0, 1, 2].some((p) => near(roundTo(Math.abs(x), p), f.n)));
+    // A figure that equals a source value exactly is grounded, even where the source carries more decimals than the
+    // rounding forms below reach. A win rate is stored as 0.556, so a brief that restates "0.556" must ground.
+    return forms.some((x) => near(Math.abs(x), f.n) || [0, 1, 2].some((p) => near(roundTo(Math.abs(x), p), f.n)));
   });
 }
 
