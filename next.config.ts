@@ -3,8 +3,13 @@ import type { NextConfig } from "next";
 // Until the public flip on 10/29, every response carries noindex.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // The cron reads Paula's rubric for the promote gate, which the bundler cannot see from a path built at run time.
-  outputFileTracingIncludes: { "/api/cron/precompute": ["./evals/digest/rubric.csv"] },
+  // The crons read files from paths built at run time, which the bundler cannot see. The daily brief reads Paula's
+  // rubric for the promote gate. The weekly sync reads the agents' prompts, the screen verdicts and the committed
+  // recordings it falls back to.
+  outputFileTracingIncludes: {
+    "/api/cron/precompute": ["./evals/digest/rubric.csv"],
+    "/api/cron/sync": ["./prompts/team-pipeline-note.v1.md", "./prompts/team-pipeline-actions.v1.md", "./prompts/team-sync-cos.v1.md", "./lib/engine/guard/verdicts.json", "./recordings/sync-growth-show-day.json", "./recordings/sync-cos-show-day.json"],
+  },
   // ?open=calendar on the desk serves the prebuilt /office/calendar page, so deep links stay static and cached.
   // It runs before the page check, because "/" is itself a page and would otherwise win.
   async rewrites() {

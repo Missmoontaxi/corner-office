@@ -16,6 +16,7 @@ import { loadCosRecording } from "../team/cos";
 import { script } from "../team/script";
 import { ADMISSION } from "../team/open-weights";
 import { fillPresets, questions as presetQuestions } from "../team/questions";
+import type { SyncSnapshot } from "../team/sync-snapshot";
 import { policy } from "../engine/policy";
 
 export const REPO = "https://github.com/Missmoontaxi/corner-office";
@@ -43,7 +44,7 @@ export function liveProviders() {
   return new Set([...live].map((m) => models.models[m]!.vendor)).size;
 }
 
-export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_COMMIT_SHA ?? "main") {
+export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_COMMIT_SHA ?? "main", snapshot: SyncSnapshot | null = null) {
   const at = (f: string) => `${REPO}/${f.endsWith("/") ? "tree" : "blob"}/${sha}/${f.replace(/\/$/, "")}`;
   const artifacts = handoff.artifacts.map((a) => {
     const s = artifactStatus(a.files, root);
@@ -92,14 +93,15 @@ export function meetingData(root = process.cwd(), sha = process.env.VERCEL_GIT_C
     sources: Object.keys(params.sources),
     stages: params.stages.filter((s) => "advance" in s).map((s) => ({ id: s.id, label: s.label })),
     providers: liveProviders(),
-    // The Growth agent's run, only when it passed every must-pass check. Null shows what is coming instead.
-    growth: ((g) => (g?.passed ? g : null))(loadGrowthRecording(root)),
+    // The Growth agent's run. The Tuesday snapshot when there is one, else the committed recording if it passed.
+    // Null shows what is coming instead.
+    growth: snapshot ? snapshot.growth : ((g) => (g?.passed ? g : null))(loadGrowthRecording(root)),
     // The people's lines and the team's decisions, a seeded script Paula approves.
     script: { status: script.status, items: script.items.map((s) => ({ id: s.id, lines: s.lines.map((l) => ({ ...person(l.cast), text: l.text })), decision: s.decision, sendBack: s.send_back_reasons })) },
     // The preset questions a visitor can ask on each item, with answers the server filled from the item's facts.
     presets: { status: presetQuestions.status, items: fillPresets(presetFacts) },
-    // The chief of staff agent's run, only when it passed every must-pass check.
-    cos: ((c) => (c?.passed ? c : null))(loadCosRecording(root)),
+    // The chief of staff agent's run. The Tuesday snapshot when there is one, else the committed recording.
+    cos: snapshot ? snapshot.cos : ((c) => (c?.passed ? c : null))(loadCosRecording(root)),
   };
 }
 export type MeetingData = ReturnType<typeof meetingData>;
