@@ -29,7 +29,7 @@ export type CaseResult = {
   gradingResult?: { componentResults?: Component[] } | null;
 };
 
-export type Threshold = { id: string; label: string; required: string; actual: string; pass: boolean; cases?: string[] };
+export type Threshold = { id: string; label: string; required: string; actual: string; pass: boolean; cases?: string[]; clears?: number; bar?: number };
 export type Verdict = { model: string; policyVersion: string; cases: number; judges: string[]; thresholds: Threshold[]; pass: boolean };
 
 const modelOf = (r: CaseResult) => r.provider.label ?? r.provider.id;
@@ -91,6 +91,9 @@ export function admitToCompare(results: CaseResult[], model: string, policy: Adm
     required: `at least ${bar} of ${allCases.length}, production's (${incumbent}) count`,
     actual: `${allCases.length - missing.length} of ${allCases.length}`,
     pass: allCases.length - missing.length >= bar,
+    // The structured counts behind the two strings above, so a reader need not parse them.
+    clears: allCases.length - missing.length,
+    bar,
     ...(missing.length ? { cases: missing } : {}),
   });
   // Each criterion on its own, so a failure says which one. These rows inform and do not decide.

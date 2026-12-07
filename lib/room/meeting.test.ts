@@ -59,6 +59,11 @@ describe("the meeting's data", () => {
     expect(meetingData().cos?.runAt).not.toBe("2099-01-01T00:00:00.000Z");
   });
 
+  it("carries item 3's admission evidence with the report linked at the pinned commit", () => {
+    expect(d.openWeights.summary).toMatchObject({ clearedCases: 2, barCases: 8, admitted: false });
+    expect(d.openWeights.reportHref).toBe(`${REPO}/blob/0123456789abcdef/docs/evals/2026-12-01-candidates-admission.md`);
+  });
+
   it("brings the pipeline numbers and the open stages in order", () => {
     expect(d.stages.map((s) => s.id)).toEqual(["sourced", "qualified", "discovery", "pilot", "proposal"]);
     expect(d.pipeline.winRate.total).toMatchObject({ won: 22, lost: 33 });
