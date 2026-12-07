@@ -1,0 +1,30 @@
+{
+  "status": "draft, pending Paula",
+  "note": "Three preset questions a visitor can ask on each agenda item, each with a precomputed answer. Claude drafted the wording for Paula to approve or rewrite, like the script. Every number in an answer is a {placeholder} the server fills from the same facts the item's cards use, so no answer can state a number that is not grounded. No model runs and nothing is stored.",
+  "items": [
+    {
+      "id": "I1",
+      "questions": [
+        { "ask": "How much of the handoff is actually in the repo?", "answer": "{ready} of the {total} artifacts are in the repo at commit {sha}, and {gaps} are still a gap. The pager does not move until they land." },
+        { "ask": "What is the kill criteria if the prototype underperforms?", "answer": "A {weeks} week pilot with a ceiling of {ceiling} per accepted brief. Miss it and the prototype is pulled, not patched." },
+        { "ask": "Who owns this once the builder hands it over?", "answer": "Engineering owns the morning run, the alerts and the recovery, with a named alert owner as the first condition." }
+      ]
+    },
+    {
+      "id": "I2",
+      "questions": [
+        { "ask": "What is the win rate this quarter?", "answer": "{won} won of {closed} closed, a {winRate} win rate." },
+        { "ask": "How large is the attribution gap?", "answer": "On {attrDiffer} of {attrOf} won deals the customer's own answer differs from the system source, so the source field gets fixed before the next quarterly review." },
+        { "ask": "Is there enough pipeline to hit the number?", "answer": "Coverage is {coverage}, with {weightedOpen} weighted open against {remaining} still to close." }
+      ]
+    },
+    {
+      "id": "I3",
+      "questions": [
+        { "ask": "Did the open-weight model get in?", "answer": "No. {candidate} cleared the {mustPass} must-pass rows on {cleared} of {cases} cases, and the bar was {bar}, so it stays out of Compare." },
+        { "ask": "What happens now that it was not admitted?", "answer": "The sandbox does not start. The item goes back until a candidate clears the bar, and the data rules stay written for the next one." },
+        { "ask": "Why run a shadow test at all?", "answer": "It proves the gate works. A model that misses the bar never reaches a visitor, and the evidence is on the record either way." }
+      ]
+    }
+  ]
+}

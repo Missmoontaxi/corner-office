@@ -145,6 +145,36 @@ function Discussion({ s, draft }: { s: ScriptItem; draft: boolean }) {
   );
 }
 
+type PresetItem = MeetingData["presets"]["items"][number];
+
+// Three preset questions for the item, each revealing a precomputed answer. No typing, and nothing is stored.
+function Presets({ item, draft }: { item: PresetItem; draft: boolean }) {
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+  return (
+    <Card title="Common questions" note={draft ? "Draft, no model used" : "No model used"}>
+      <ul className="space-y-2">
+        {item.questions.map((q, i) => {
+          const open = openIdx === i;
+          return (
+            <li key={i} className="overflow-hidden rounded-lg bg-black/20">
+              <button
+                type="button"
+                aria-expanded={open}
+                onClick={() => setOpenIdx(open ? null : i)}
+                className="flex min-h-11 w-full items-center justify-between gap-3 px-3 text-left text-sm font-medium hover:bg-white/5 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300"
+              >
+                <span>{q.ask}</span>
+                <span aria-hidden className="shrink-0 text-lg leading-none text-white/50">{open ? "-" : "+"}</span>
+              </button>
+              {open ? <p className="px-3 pb-3 text-sm text-white/85">{q.answer}</p> : null}
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
+  );
+}
+
 function Wrap({ d, calls }: { d: MeetingData; calls: Calls }) {
   const c = d.cos;
   const title = (id: string) => d.items.find((i) => i.id === id)?.title ?? id;
@@ -495,6 +525,7 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
   const title = step === 0 ? "Team sync" : item ? item.title : "Wrap-up";
   const team = item ? d.script.items.find((s) => s.id === item.id) : undefined;
   const summary = item ? d.cos?.output.items.find((i) => i.item_id === item.id)?.summary : undefined;
+  const preset = item ? d.presets.items.find((p) => p.id === item.id) : undefined;
 
   return (
     <div className="flex h-full flex-col bg-neutral-900 text-white">
@@ -579,6 +610,7 @@ export default function Meeting({ d, onClose }: { d: MeetingData; onClose: () =>
               </Card>
             ) : null}
             {item.id === "I1" ? <Handoff d={d} /> : item.id === "I2" ? <Growth d={d} approved={approved} onApprove={approveAction} /> : <OpenWeights />}
+            {preset ? <Presets item={preset} draft={d.presets.status.startsWith("draft")} /> : null}
             <Discussion s={team!} draft={d.script.status.startsWith("draft")} />
             <Call
               itemId={item.id}
