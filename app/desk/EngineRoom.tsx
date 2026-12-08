@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import type { DeskData } from "@/lib/desk/data";
 import type { RoomRun } from "@/lib/team/runs";
 import { modelName } from "@/lib/desk/shared";
@@ -100,24 +100,18 @@ function ModelCards({ data, onCompare }: { data: DeskData; onCompare?: () => voi
   );
 }
 
-// The conference room's runs, for the owner only. The room stays hidden until it opens, so these load from the
-// owner-gated /api/owner rather than the public desk payload, and nothing shows for anyone else.
-function ConferenceRoom() {
-  const [rooms, setRooms] = useState<RoomRun[] | null>(null);
-  useEffect(() => {
-    let live = true;
-    fetch("/api/owner", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((o: { owner?: boolean; roomRuns?: RoomRun[] }) => live && o.owner && o.roomRuns?.length && setRooms(o.roomRuns))
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
-  }, []);
-  if (!rooms) return null;
+// The conference room's runs, from the desk's own data now that the room is open (#32). Model, time, cost and check
+// counts only, the same summary the room's run sheet reads.
+function ConferenceRoom({ rooms }: { rooms: RoomRun[] }) {
+  if (!rooms.length) return null;
   return (
     <Panel title="Conference room">
-      <p className="mb-2 text-white/60">Owner preview. The weekly team sync&apos;s agents, on the same engine as the brief.</p>
+      <p className="mb-2 text-white/60">
+        The weekly team sync&apos;s agents, on the same engine as the brief.{" "}
+        <Link href="/sync" className="text-sky-200 underline underline-offset-2 hover:text-sky-100 focus-visible:outline-2 focus-visible:outline-sky-300">
+          Walk into the sync
+        </Link>
+      </p>
       <ul className="space-y-2">
         {rooms.map((r) => (
           <li key={r.id} className="rounded-lg bg-black/20 p-3">
@@ -147,7 +141,7 @@ export function EngineRoom({ data, onCompare }: { data: DeskData; onCompare?: ()
     <div className="space-y-3">
       <h2 className="text-lg font-semibold">Engine Room</h2>
 
-      <ConferenceRoom />
+      <ConferenceRoom rooms={data.roomRuns} />
 
       <Panel title="Router and cost">
         <p>
