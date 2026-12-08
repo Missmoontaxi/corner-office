@@ -5,7 +5,7 @@
     {
       "id": "I1",
       "questions": [
-        { "ask": "How much of the handoff is actually in the repo?", "answer": "{ready} of the {total} artifacts are in the repo at commit {sha}, and {gaps} are still a gap. The pager does not move until they land." },
+        { "ask": "How much of the handoff is actually in the repo?", "answer": "{ready} of the {total} artifacts are in the repo at commit {sha}, and {gaps} are still a gap. The pager moves once the three conditions work." },
         { "ask": "What is the kill criteria if the prototype underperforms?", "answer": "A {weeks} week pilot with a ceiling of {ceiling} per accepted brief. Miss it and the prototype is pulled, not patched." },
         { "ask": "Who owns this once the builder hands it over?", "answer": "Engineering owns the morning run, the alerts and the recovery, with a named alert owner as the first condition." }
       ]
