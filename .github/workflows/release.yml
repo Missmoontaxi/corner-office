@@ -106,5 +106,19 @@ jobs:
       - name: Show the bundle on the run
         run: cat evidence-out/bundle.md >> "$GITHUB_STEP_SUMMARY"
       # The release still publishes with an honest bundle. The run then fails so a red check gets noticed.
+      # Dependabot's pull requests get no repo secrets, so the scan there has no private terms to check. Only that one
+      # problem is let through on them, and the merge to main scans with the secret as usual.
       - name: Fail if a check failed
-        run: node -e 'const b = require("./evidence-out/bundle.json"); if (!b.verdict.passed) { console.error(b.verdict.problems.join("\n")); process.exit(1) }'
+        env:
+          DEPENDABOT: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+        run: |
+          node -e '
+            const b = require("./evidence-out/bundle.json");
+            const skip = process.env.DEPENDABOT === "true" ? ["The confidentiality scan had no private terms to check"] : [];
+            const left = b.verdict.problems.filter((p) => !skip.includes(p));
+            if (left.length) {
+              console.error(left.join("\n"));
+              process.exit(1);
+            }
+            if (left.length < b.verdict.problems.length) console.log("Dependabot pull request, so no private terms to check here. The merge to main scans with them.");
+          '
