@@ -283,9 +283,18 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
                 href={DOOR.href}
                 aria-label={`${DOOR.name}, ${DOOR.label}`}
                 data-testid="hit-door"
-                className="absolute rounded-md focus-visible:outline-4 focus-visible:outline-sky-300 hover:bg-white/5"
+                className="group absolute rounded-md focus-visible:outline-4 focus-visible:outline-sky-300 hover:bg-white/5"
                 style={px(t.hit)}
-              />
+              >
+                {/* The door is easy to miss, so a hover or keyboard focus names where it goes (Paula, Mon 12/7). */}
+                <span
+                  aria-hidden
+                  data-testid="door-label"
+                  className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                >
+                  {DOOR.label}
+                </span>
+              </Link>
             );
           const a = ACTIONS[t.id];
           if (!a) return null;

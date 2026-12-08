@@ -366,6 +366,7 @@
         { "file": "tests/room-open.spec.ts", "name": "an address under the room that does not exist is not-found" },
         { "file": "tests/room-open.spec.ts", "name": "the room's page never carries the planted note or its address" },
         { "file": "tests/room-open.spec.ts", "name": "the door on the whole painting walks into the room" },
+        { "file": "tests/room-open.spec.ts", "name": "hovering the door names where it goes" },
         { "file": "tests/room-open.spec.ts", "name": "a phone reaches the room from What's on the desk" }
       ]
     },

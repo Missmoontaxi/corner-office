@@ -2,7 +2,7 @@
 
 *Written by `pnpm evidence:map` from `evidence/features.json`. Edit the JSON, not this page.*
 
-43 features, each covered by at least one test. 223 unit tests, 11 browser tests and 1 eval suite, named by file and title. The build fails when a feature has no test, names a test that does not exist, or a test file covers no feature.
+43 features, each covered by at least one test. 223 unit tests, 12 browser tests and 1 eval suite, named by file and title. The build fails when a feature has no test, names a test that does not exist, or a test file covers no feature.
 
 ## The desk
 
@@ -315,6 +315,7 @@
 - Browser, `tests/room-open.spec.ts`, an address under the room that does not exist is not-found
 - Browser, `tests/room-open.spec.ts`, the room's page never carries the planted note or its address
 - Browser, `tests/room-open.spec.ts`, the door on the whole painting walks into the room
+- Browser, `tests/room-open.spec.ts`, hovering the door names where it goes
 - Browser, `tests/room-open.spec.ts`, a phone reaches the room from What's on the desk
 
 ### The room's painted scene keeps every live object in place and tappable
