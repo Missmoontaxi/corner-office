@@ -5,14 +5,14 @@
     {
       "id": "I1",
       "lines": [
-        { "cast": "C03", "text": "3 of 8 artifacts are in the repo today. I want the runbook and the test map in there before my team carries a pager for this." },
+        { "cast": "C03", "text": "All 8 artifacts are in the repo, the runbook and the test map included. The package is there, so what I need now is proof it holds up when my team carries the pager." },
         { "cast": "C04", "text": "The cases and the grading stay with the CEO's office. Engineering owns the run, the alerts and recovery, and we keep owning what a good brief looks like." },
         { "cast": "C03", "text": "Then three conditions. A named person gets the morning alert, a wrong cost or a missing source fails a receipt test, and a missed provider callback reaches a person while the booking stays unconfirmed." },
         { "cast": "C02", "text": "Approve with conditions. We watch all three work before the pager moves." }
       ],
       "decision": {
         "call": "Approve with conditions",
-        "reason": "Engineering takes over the morning run once the three conditions work in front of Sanjay's team and the 5 missing artifacts are in the repo.",
+        "reason": "Engineering takes over the morning run once the three conditions work in front of Sanjay's team.",
         "conditions": [
           "A named person owns the morning run and gets the alert",
           "A wrong cost or a missing source fails a receipt test",
