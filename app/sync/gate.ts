@@ -1,5 +1,5 @@
-// The room is owner-only until it opens. Anyone without Paula's owner cookie, personal links included, gets the
-// standard not-found page, never a "coming soon", so the address gives nothing away.
+// The owner gate. The room itself is open (#32), and the room's test bench at /dev/room stays owner-only on Vercel.
+// Anyone without Paula's owner cookie, personal links included, gets the standard not-found page.
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { OWNER_COOKIE, cookieIsOwner } from "@/lib/live/owner";

@@ -117,7 +117,6 @@ export default function RoomScene({ meeting, extras, runs }: { meeting: MeetingD
       <div className="absolute flex items-center justify-between gap-2 bg-black/55 px-4" style={px(l.topBar)} data-testid="top-bar">
         <div className="flex min-w-0 items-center gap-3">
           <p className="text-lg font-semibold">Team sync</p>
-          <p className="hidden rounded-full bg-amber-200/15 px-3 py-1 text-xs font-semibold text-amber-100 ring-1 ring-amber-200/30 sm:inline-block">Owner preview</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <button
