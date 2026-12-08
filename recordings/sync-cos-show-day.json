@@ -1,37 +1,36 @@
 {
- "runAt": "2026-12-07T04:18:59.785Z",
+ "runAt": "2026-12-08T00:01:50.302Z",
  "output": {
-  "opening": "We have 30 minutes and three decisions, with 2 held for wrap up. The Morning Brief handoff leads at 14 minutes: engineering would take over the prototype, and 3 of 8 artifacts are in the repo. Growth budget follows at 8 minutes, then the open-weight test at 6.",
+  "opening": "We have 30 minutes and three calls to make. The Morning Brief handoff leads at 14 minutes: Sanjay's engineering team would carry the pager for a prototype with 8 of 8 artifacts ready. Then the growth budget at 8 minutes, and the open-weight test at 6.",
   "items": [
    {
     "item_id": "I1",
-    "summary": "The team decided whether engineering takes over the Morning Brief prototype from the CEO's office. 3 of 8 artifacts are in the repo and 5 are missing. The cost ceiling is 0.25 USD per brief.",
+    "summary": "The item decides whether engineering takes over the Morning Brief prototype from the CEO's office. All 8 artifacts are ready with 0 gaps. The handoff depends on three conditions working in front of Sanjay's team.",
     "decision": "Approve with conditions",
     "minutes": [
-     "Sanjay said 3 of 8 artifacts are in the repo and wants the runbook and the test map there before engineering carries a pager.",
-     "Priya said the cases and grading stay with the CEO's office. Engineering owns the run, the alerts and recovery.",
-     "Sanjay set three conditions: a named alert owner, a receipt test for wrong cost or missing source, and a person alerted on a missed provider callback.",
+     "Sanjay reported all 8 artifacts are in the repo, including the runbook and the test map, and asked for proof the package holds up under his team's pager.",
+     "Priya said the cases and grading stay with the CEO's office, while engineering owns the run, alerts and recovery.",
+     "Sanjay set three conditions: a named alert owner, a receipt test that fails on a wrong cost or missing source, and a missed provider callback reaching a person.",
      "Jordan approved with conditions and said the team watches all three work before the pager moves."
     ]
    },
    {
     "item_id": "I2",
-    "summary": "The team decided which channel gets next quarter's extra budget. Ambassador has the best ROI on both methods, 16.67 and 23.94, and a 55.6% win rate on 18000 USD of spend. Customers name a different source on 10 of 22 won deals.",
+    "summary": "The item decides which channel gets next quarter's extra budget. Ambassador has the best ROI on both methods, 16.67 and 23.94, and the top win rate. Customers name a different source on 10 of 22 won deals.",
     "decision": "Approve with conditions",
     "minutes": [
-     "Tomás recommended Ambassador for the extra budget and keeping the other programs where they are.",
-     "Jordan asked how far the source field can be trusted.",
-     "Tomás said not enough yet, since customers name a different source on 10 of 22 won deals, and his team will fix the field.",
-     "Jordan confirmed Ambassador, with the source field fixed before the next quarterly review."
+     "Tomás proposed Ambassador for the extra budget on $18K of spend and keeping the other programs where they are.",
+     "Jordan asked how far the team can trust the source field behind the numbers.",
+     "Tomás said not enough yet, with 10 of 22 won deals differing, and committed his team to fix the field before the next quarterly review.",
+     "Jordan confirmed Ambassador, with the source field fixed first."
     ]
    },
    {
     "item_id": "I3",
-    "summary": "The team decided whether to start a 90-day test of an open-weight model. gpt-oss-120b cleared all five must-pass rows on 2 of 10 cases against a bar of 8. It was not admitted.",
+    "summary": "The item asks whether to start a 90-day open-weight test on two low-risk internal tasks. gpt-oss-120b cleared all five must-pass rows on 2 of 10 cases against a bar of 8, so it was not admitted.",
     "decision": "Send back",
     "minutes": [
-     "Wen reported that gpt-oss-120b cleared the five must-pass rows on 2 of 10 cases, and the bar was 8.",
-     "Wen said the model was not admitted, so the sandbox does not start.",
+     "Wen reported gpt-oss-120b cleared the must-pass rows on 2 of 10 cases, the bar was 8, and the sandbox does not start.",
      "Nadia said no CareBird data reaches the model and the data rules stay written for the next candidate.",
      "Jordan said the gate worked and the item goes back until a candidate clears the bar."
     ]
@@ -41,14 +40,14 @@
    {
     "item_id": "I1",
     "owner": "Sanjay",
-    "task": "Get the 5 missing artifacts into the repo, starting with the runbook and the test map.",
+    "task": "Name the person who owns the morning run and receives the alert, and show the alert working to the team.",
     "due": "2026-12-11"
    },
    {
     "item_id": "I1",
     "owner": "Sanjay",
-    "task": "Name the person who owns the morning run and gets the alert.",
-    "due": "2026-12-10"
+    "task": "Run the receipt test showing a wrong cost or a missing source fails, and the missed provider callback test that keeps the booking unconfirmed.",
+    "due": "2026-12-12"
    },
    {
     "item_id": "I2",
@@ -71,20 +70,20 @@
    {
     "item_id": "I3",
     "owner": "Nadia",
-    "task": "Confirm the written data rules are filed and ready for the next candidate.",
+    "task": "Confirm the written data rules are filed and ready for the next open-weight candidate.",
     "due": "2026-12-11"
    }
   ],
   "follow_up": {
-   "subject": "Decisions from the 2026-12-08 sync and who owns what",
-   "body": "Team,\n\nThree decisions from today.\n\n1. Morning Brief handoff: Approve with conditions. Engineering takes over the run once the three conditions work in front of Sanjay's team and the 5 missing artifacts are in the repo.\n2. Growth pipeline: Approve with conditions. Ambassador gets next quarter's extra budget once the source field on won deals is fixed.\n3. Open-weight model test: Send back. gpt-oss-120b was not admitted, so the sandbox does not start.\n\nOwners:\n- Sanjay: name the alert owner by 2026-12-10, and get the artifacts into the repo by 2026-12-11.\n- Tomás: Moonvale introduction and Rosemoor note by 2026-12-09, Clearbrook joint call by 2026-12-10.\n- Nadia: confirm the data rules are ready by 2026-12-11.\n\nJordan"
+   "subject": "Sync recap: three decisions and who owns what",
+   "body": "Team,\n\nDecisions from today's sync:\n\n1. Morning Brief handoff: Approve with conditions. The pager moves once the three conditions work in front of Sanjay's team.\n2. Growth pipeline: Approve with conditions. Ambassador gets next quarter's extra budget once the source field is fixed.\n3. Open-weight test: Send back. gpt-oss-120b was not admitted and the sandbox does not start.\n\nOwners:\n- Sanjay: name the alert owner by 2026-12-11, run the receipt and callback tests by 2026-12-12.\n- Tomás: Moonvale introduction and Rosemoor note by 2026-12-09, Clearbrook joint call by 2026-12-10.\n- Nadia: confirm the data rules are ready by 2026-12-11.\n\nJordan"
   }
  },
  "stamp": "Draft, not sent",
  "receipt": {
-  "traceId": "97384cc0-1961-4cb5-8ba4-3cb2bec04505",
+  "traceId": "8b1ff8ca-fc9d-4da7-8fc1-1dd5327972c9",
   "runKind": "precomputed",
-  "runAt": "2026-12-07T04:18:59.785Z",
+  "runAt": "2026-12-08T00:01:50.302Z",
   "client": "ci",
   "task": "team.sync.cos",
   "policyVersion": "models 2026-12-01.1, routing 2026-12-07.2",
@@ -103,21 +102,21 @@
     {
      "model": "claude-sonnet-5-5",
      "outcome": "ok",
-     "ms": 12691,
+     "ms": 9702,
      "credential": "system"
     }
    ]
   },
   "usage": {
-   "input": 5858,
+   "input": 5801,
    "cachedInput": 0,
-   "output": 1540,
+   "output": 1533,
    "thinking": 0
   },
-  "costMicroUsd": 27116,
+  "costMicroUsd": 26932,
   "latencyMs": {
-   "firstEvent": 1175,
-   "total": 12691
+   "firstEvent": 1475,
+   "total": 9703
   },
   "guardrails": [],
   "sources": [
