@@ -2,7 +2,7 @@
 
 *Written by `pnpm evidence:map` from `evidence/features.json`. Edit the JSON, not this page.*
 
-43 features, each covered by at least one test. 223 unit tests, 10 browser tests and 1 eval suite, named by file and title. The build fails when a feature has no test, names a test that does not exist, or a test file covers no feature.
+43 features, each covered by at least one test. 223 unit tests, 11 browser tests and 1 eval suite, named by file and title. The build fails when a feature has no test, names a test that does not exist, or a test file covers no feature.
 
 ## The desk
 
@@ -307,14 +307,15 @@
 
 ## The conference room
 
-### The conference room opens only for the owner
+### The conference room is open, and the desk's door walks in
 
-`room.gate`
+`room.open`
 
-- Browser, `tests/room-gate.spec.ts`, a visitor gets not-found at \${path}
-- Browser, `tests/room-gate.spec.ts`, a personal link's cookie or a forged owner cookie does not open it
-- Browser, `tests/room-gate.spec.ts`, the desk never links to the room
-- Browser, `tests/room-gate.spec.ts`, the owner gets the shell
+- Browser, `tests/room-open.spec.ts`, a visitor gets the room at \${path}
+- Browser, `tests/room-open.spec.ts`, an address under the room that does not exist is not-found
+- Browser, `tests/room-open.spec.ts`, the room's page never carries the planted note or its address
+- Browser, `tests/room-open.spec.ts`, the door on the whole painting walks into the room
+- Browser, `tests/room-open.spec.ts`, a phone reaches the room from What's on the desk
 
 ### The room's painted scene keeps every live object in place and tappable
 

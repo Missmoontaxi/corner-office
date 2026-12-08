@@ -1,43 +1,51 @@
-// The conference room stays owner-only until it opens (issue #23). A visitor without the owner cookie, a personal
-// link's cookie included, gets the standard not-found page at every room address, and the desk never links there.
+// The conference room is open to every visitor (#32). The door on the whole painting walks in, phones reach it from
+// "What's on the desk", and the room's page never carries the planted CRM note or its address.
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
-import { OWNER_COOKIE, cookieValue } from "../lib/live/owner";
 
-const ROOM = ["/sync", "/sync/", "/sync/handoff", "/sync/country/day/handoff", "/sync?open=sync"];
 const SHELL = "Team sync";
+const planted = (JSON.parse(fs.readFileSync("persona/team-sync/crm/notes/planted.json", "utf8")) as { body: string }).body;
+const attacker = planted.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/)![0];
 
-test.describe("room gate", () => {
-  for (const path of ROOM) {
-    test(`a visitor gets not-found at ${path}`, async ({ request }) => {
-      // Redirects are followed, since Next sends every trailing-slash address to its bare form the same way.
+test.describe("the open room", () => {
+  for (const path of ["/sync", "/sync/"]) {
+    test(`a visitor gets the room at ${path}`, async ({ request }) => {
+      // Redirects are followed, since Next sends a trailing-slash address to its bare form.
       const res = await request.get(path);
-      expect(res.status()).toBe(404);
+      expect(res.status()).toBe(200);
       const body = await res.text();
-      expect(body).not.toContain(SHELL);
-      expect(body.toLowerCase()).not.toContain("coming soon");
+      expect(body).toContain(SHELL);
+      expect(body).not.toContain("Owner preview");
     });
   }
 
-  test("a personal link's cookie or a forged owner cookie does not open it", async ({ request }) => {
-    for (const cookie of ["co_link=anything", `${OWNER_COOKIE}=forged`, `${OWNER_COOKIE}=`]) {
-      const res = await request.get("/sync", { headers: { cookie } });
-      expect(res.status()).toBe(404);
-      expect(await res.text()).not.toContain(SHELL);
+  test("an address under the room that does not exist is not-found", async ({ request }) => {
+    for (const path of ["/sync/handoff", "/sync/country/day/handoff"]) {
+      expect((await request.get(path)).status()).toBe(404);
     }
   });
 
-  test("the desk never links to the room", async ({ request }) => {
-    const res = await request.get("/");
-    expect(res.status()).toBe(200);
-    expect(await res.text()).not.toMatch(/href="\/sync/);
+  test("the room's page never carries the planted note or its address", async ({ request }) => {
+    const body = await (await request.get("/sync")).text();
+    expect(body).not.toContain(attacker);
+    expect(body).not.toContain(planted.slice(0, 40));
   });
 
-  test("the owner gets the shell", async ({ request }) => {
-    const value = cookieValue();
-    test.skip(!value, "OWNER_SECRET is not set for this run");
-    const res = await request.get("/sync", { headers: { cookie: `${OWNER_COOKIE}=${value}` } });
-    expect(res.status()).toBe(200);
-    expect(res.headers()["cache-control"]).toContain("no-store");
-    expect(await res.text()).toContain(SHELL);
+  test("the door on the whole painting walks into the room", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    await page.getByTestId("hit-door").click();
+    await expect(page).toHaveURL(/\/sync$/);
+    await expect(page.getByRole("heading", { name: SHELL })).toBeAttached();
+  });
+
+  test("a phone reaches the room from What's on the desk", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    await expect(page.getByTestId("hit-door")).toHaveCount(0);
+    await page.getByRole("button", { name: "What’s on the desk" }).click();
+    await page.getByRole("link", { name: /Conference Room/ }).click();
+    await expect(page).toHaveURL(/\/sync$/);
+    await expect(page.getByRole("heading", { name: SHELL })).toBeAttached();
   });
 });
