@@ -26,6 +26,7 @@
     "sync:admission": "tsx scripts/record-admission.ts",
     "evidence": "tsx scripts/evidence.ts",
     "evidence:map": "tsx scripts/test-map.ts",
+    "room:scan": "tsx scripts/room-scan.ts",
     "graybox": "node scripts/graybox.mjs ../art/graybox",
     "test:viewport": "playwright test",
     "check:direct": "node scripts/check-direct-models.mjs",
