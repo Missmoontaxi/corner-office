@@ -49,3 +49,19 @@ test.describe("the open room", () => {
     await expect(page.getByRole("heading", { name: SHELL })).toBeAttached();
   });
 });
+
+// Hover styles apply only where the device reports a mouse, so this test runs as a desktop rather than the touch
+// phone the rest of the suite emulates. On a touch screen the label stays hidden and the door still walks in.
+test.describe("the door's label", () => {
+  test.use({ isMobile: false, hasTouch: false });
+
+  test("hovering the door names where it goes", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/");
+    const label = page.getByTestId("door-label");
+    await expect(label).toHaveText("Join the weekly team sync");
+    await expect(label).toHaveCSS("opacity", "0");
+    await page.getByTestId("hit-door").hover();
+    await expect(label).toHaveCSS("opacity", "1");
+  });
+});
