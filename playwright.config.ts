@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? "github" : "list",
+  // The release workflow sets PW_JSON so the evidence bundle can read every test's result.
+  reporter: [[process.env.CI ? "github" : "list"], ...(process.env.PW_JSON ? [["json", { outputFile: process.env.PW_JSON }] as ["json", { outputFile: string }]] : [])],
   use: {
     ...devices["Desktop Chrome"],
     baseURL: `http://localhost:${PORT}`,

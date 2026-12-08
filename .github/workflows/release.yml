@@ -1,0 +1,110 @@
+name: Release
+# Every merge to main deploys production, so every merge is a release (Paula, Mon 12/7). This builds the evidence
+# bundle for the merged commit (unit and browser tests, the secret and confidentiality scans, the latest committed
+# eval run and the feature-to-test map) and publishes a GitHub Release with the bundle attached. On a pull request
+# that changes the bundle's own code it runs as a dry run, keeping the bundle as a run artifact and publishing nothing.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - ".github/workflows/release.yml"
+      - "scripts/evidence.ts"
+      - "lib/evidence/**"
+      - "evidence/**"
+      - "playwright.config.ts"
+permissions:
+  contents: read
+concurrency: { group: "release-${{ github.sha }}", cancel-in-progress: false }
+jobs:
+  # The only job that holds the DENYLIST secret. GitHub masks each of its lines anywhere in a job's log, so a word
+  # that starts with a private term would print half-masked and give the term away. This job prints only four
+  # numbers, and the bundle job, which prints words, never holds the secret.
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      files: ${{ steps.scan.outputs.files }}
+      public: ${{ steps.scan.outputs.public }}
+      private: ${{ steps.scan.outputs.private }}
+      hits: ${{ steps.scan.outputs.hits }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Confidentiality scan
+        id: scan
+        env:
+          DENYLIST: ${{ secrets.DENYLIST }}
+        run: pnpm exec tsx scripts/evidence.ts --scan-only | grep -E '^(files|public|private|hits)=[0-9]+$' >> "$GITHUB_OUTPUT"
+  bundle:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GITLEAKS_VERSION: 8.30.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: mkdir -p evidence-out
+      # Each check keeps going on failure, so the bundle records the failure instead of the run stopping short.
+      - name: Unit tests
+        continue-on-error: true
+        run: pnpm exec vitest run --reporter=default --reporter=json --outputFile.json=evidence-out/unit.json
+      - run: pnpm exec playwright install --with-deps chromium
+      # A throwaway owner secret made fresh for this run, so the room gate test can prove the owner gets in.
+      - run: echo "OWNER_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - name: Browser tests
+        continue-on-error: true
+        env:
+          PW_JSON: evidence-out/browser.json
+        run: pnpm test:viewport
+      - name: Secret scan
+        continue-on-error: true
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks git --redact --no-banner --exit-code 0 --report-format json --report-path evidence-out/gitleaks.json .
+      # The scan job's four counts come in here. A missing count makes the bundle scan again without private terms,
+      # which its verdict flags, so a broken handover can never read as a clean scan.
+      - name: Build the bundle
+        env:
+          SCAN: ${{ needs.scan.outputs.files }},${{ needs.scan.outputs.public }},${{ needs.scan.outputs.private }},${{ needs.scan.outputs.hits }}
+        run: pnpm evidence --unit evidence-out/unit.json --browser evidence-out/browser.json --gitleaks evidence-out/gitleaks.json --gitleaks-version "$GITLEAKS_VERSION" --confidential "$SCAN"
+      - name: Keep the bundle on the run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evidence-bundle
+          path: |
+            evidence-out/bundle.json
+            evidence-out/bundle.md
+      - name: Publish the release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="release-$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" evidence-out/bundle.json evidence-out/bundle.md --clobber
+            gh release edit "$tag" --notes-file evidence-out/bundle.md
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Release $(date -u +%Y-%m-%d), ${GITHUB_SHA::7}" --notes-file evidence-out/bundle.md evidence-out/bundle.json evidence-out/bundle.md
+          fi
+          echo "Published $tag" >> "$GITHUB_STEP_SUMMARY"
+      - name: Show the bundle on the run
+        run: cat evidence-out/bundle.md >> "$GITHUB_STEP_SUMMARY"
+      # The release still publishes with an honest bundle. The run then fails so a red check gets noticed.
+      - name: Fail if a check failed
+        run: node -e 'const b = require("./evidence-out/bundle.json"); if (!b.verdict.passed) { console.error(b.verdict.problems.join("\n")); process.exit(1) }'

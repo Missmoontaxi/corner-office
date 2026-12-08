@@ -2,7 +2,7 @@
 
 *Written by `pnpm evidence:map` from `evidence/features.json`. Edit the JSON, not this page.*
 
-42 features, each covered by at least one test. 217 unit tests, 10 browser tests and 1 eval suite, named by file and title. The build fails when a feature has no test, names a test that does not exist, or a test file covers no feature.
+43 features, each covered by at least one test. 223 unit tests, 10 browser tests and 1 eval suite, named by file and title. The build fails when a feature has no test, names a test that does not exist, or a test file covers no feature.
 
 ## The desk
 
@@ -455,3 +455,14 @@
 - Unit, `lib/evidence/test-map.test.ts`, keeps test-map.md in step with the map
 - Unit, `lib/evidence/test-map.test.ts`, fails a feature with no test, a test that does not exist, and a test file no feature names
 - Unit, `lib/evidence/test-map.test.ts`, reads test titles in any quote style
+
+### Every release carries a bundle of its tests, scans and latest evals
+
+`evidence.bundle`
+
+- Unit, `lib/evidence/bundle.test.ts`, counts unit tests by file, relative to the repo, and names each failure
+- Unit, `lib/evidence/bundle.test.ts`, counts browser tests through nested suites, with a retry that passed as passed
+- Unit, `lib/evidence/bundle.test.ts`, reads a missing report as did not run, and the secret scan's findings as a count
+- Unit, `lib/evidence/bundle.test.ts`, passes only when every part ran and every check is clean
+- Unit, `lib/evidence/bundle.test.ts`, carries the latest committed eval run and admission run with their dates
+- Unit, `lib/evidence/bundle.test.ts`, writes release notes in plain words with no dashes, and nothing from the CRM seed

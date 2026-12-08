@@ -29,3 +29,6 @@ evals/results/local/
 # Eval gate scratch output in CI
 .eval-gate/
 .denylist
+
+# The evidence bundle, built in CI and attached to each release
+evidence-out/
