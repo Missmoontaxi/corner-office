@@ -19,7 +19,7 @@
           "A missed provider callback reaches a named person while the booking stays unconfirmed"
         ]
       },
-      "send_back_reasons": ["The runbook is not in the repo yet", "No one is named for the morning alert", "Rehearse a provider outage first"]
+      "send_back_reasons": ["A wrong cost does not fail a test yet", "No one is named for the morning alert", "Rehearse a provider outage first"]
     },
     {
       "id": "I2",
