@@ -1,6 +1,6 @@
 # 0008. Every merge to main is a release with an evidence bundle
 
-*Status: proposed · Date: 2026-12-07 · Decider: Paula McMahon*
+*Status: accepted Mon 2026-12-07 · Date: 2026-12-07 · Decider: Paula McMahon*
 
 ## Context
 
