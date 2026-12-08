@@ -30,6 +30,8 @@ export type SceneManifest = {
   canvas: { width: number; height: number };
   zones: { safe_frame: Box; dock_band: { y0: number; y1: number } };
   objects: ManifestObject[];
+  // Objects outside the phone crop. They get a hit area on the wide frame once they are live, and an "idea" never does.
+  desktop_only?: ManifestObject[];
 };
 
 export type HitArea = { id: string; live: string; object: Rect; hit: Rect };
@@ -87,10 +89,11 @@ export function sceneLayout(manifest: SceneManifest) {
     return { x0: x(b.x0), x1: x(b.x1), y0: y(b.y0), y1: y(b.y1) };
   }
 
-  // Everything that gets a button. Set dressing never does, and objects outside the phone crop live in the
-  // manifest's desktop_only list, so phones reach those through the button row instead.
+  // Everything that gets a button. Set dressing never does. Objects outside the phone crop live in the manifest's
+  // desktop_only list and get a button on the wide frame only, so phones reach those through the button row instead.
   function liveTargets(frame: Frame = "phone"): { id: string; live: string; box: Box; hit: Box }[] {
-    return manifest.objects
+    const wideOnly = frame === "wide" ? (manifest.desktop_only ?? []).filter((o) => o.live !== "idea") : [];
+    return [...manifest.objects, ...wideOnly]
       .filter((o) => o.live !== "set dressing")
       .map((o) => ({ id: o.id, live: o.live, box: toCanvas(o.box, frame), hit: toCanvas(o.hit ?? o.box, frame) }));
   }

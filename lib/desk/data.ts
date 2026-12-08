@@ -9,6 +9,7 @@ import { policy } from "@/lib/engine/policy";
 import type { Snapshot } from "@/lib/engine/snapshot";
 import { loadShowDay } from "@/lib/engine/sources/seed";
 import { trialPolicy } from "@/lib/engine/trial";
+import { roomRuns } from "@/lib/team/runs";
 
 const ROOT = process.cwd();
 // Every desk page reads these files once, at build time, so the bundler need not trace the path.
@@ -154,6 +155,8 @@ export function loadDesk(snapshot: Snapshot | null = null) {
     // Paula's wording, Thu 10/22.
     honesty: "A day in the life as CEO at CareBird, a fictional company seeded with data and routed through live models.",
     weather: parseWeather(day.context?.weather),
+    // The team sync's model runs, for the Engine Room's conference room panel. Counts and model names only.
+    roomRuns: roomRuns(ROOT),
   };
 }
 

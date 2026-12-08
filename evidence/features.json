@@ -358,14 +358,15 @@
       ]
     },
     {
-      "id": "room.gate",
+      "id": "room.open",
       "area": "room",
-      "title": "The conference room opens only for the owner",
+      "title": "The conference room is open, and the desk's door walks in",
       "tests": [
-        { "file": "tests/room-gate.spec.ts", "name": "a visitor gets not-found at ${path}" },
-        { "file": "tests/room-gate.spec.ts", "name": "a personal link's cookie or a forged owner cookie does not open it" },
-        { "file": "tests/room-gate.spec.ts", "name": "the desk never links to the room" },
-        { "file": "tests/room-gate.spec.ts", "name": "the owner gets the shell" }
+        { "file": "tests/room-open.spec.ts", "name": "a visitor gets the room at ${path}" },
+        { "file": "tests/room-open.spec.ts", "name": "an address under the room that does not exist is not-found" },
+        { "file": "tests/room-open.spec.ts", "name": "the room's page never carries the planted note or its address" },
+        { "file": "tests/room-open.spec.ts", "name": "the door on the whole painting walks into the room" },
+        { "file": "tests/room-open.spec.ts", "name": "a phone reaches the room from What's on the desk" }
       ]
     },
     {

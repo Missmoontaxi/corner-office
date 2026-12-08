@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import manifest from "@/scene/manifest.json";
 import wall from "@/scene/wall.json";
@@ -45,6 +46,10 @@ const ACTIONS: Record<string, { name: string; label: string; open: Open }> = {
   frame_small: { name: "Bottom Frame", label: "Rotating Art", open: { kind: "art", frame: "frame_small" } },
   mouse: { name: "Mouse", label: "Open today\u2019s brief", open: { kind: "monitor", tab: "brief" } },
 };
+
+// The door to the conference room (#32). On the whole painting it is a hotspot, and phones, whose crop leaves the
+// door out, reach the room from "What's on the desk".
+const DOOR = { name: "Conference Room", label: "Join the weekly team sync", href: "/sync" };
 
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -271,6 +276,17 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
         </div>
 
         {l.hits.map((t) => {
+          if (t.id === "door")
+            return (
+              <Link
+                key={t.id}
+                href={DOOR.href}
+                aria-label={`${DOOR.name}, ${DOOR.label}`}
+                data-testid="hit-door"
+                className="absolute rounded-md focus-visible:outline-4 focus-visible:outline-sky-300 hover:bg-white/5"
+                style={px(t.hit)}
+              />
+            );
           const a = ACTIONS[t.id];
           if (!a) return null;
           return (
@@ -372,6 +388,12 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
                   </button>
                 </li>
               ))}
+            <li>
+              <Link href={DOOR.href} className="flex min-h-12 w-full items-center justify-between gap-3 py-2 text-left hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-sky-300">
+                <span className="font-medium">{DOOR.name}</span>
+                <span className="text-white/60">{DOOR.label}</span>
+              </Link>
+            </li>
             <li>
               <button
                 type="button"

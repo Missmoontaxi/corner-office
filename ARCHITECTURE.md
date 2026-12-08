@@ -19,7 +19,7 @@ Corner Office is one Next.js app on Vercel. The part being handed over is the Mo
 | MCP server | `app/mcp/` | Read-only tools over the fictional data for other assistants, using a projection that leaves quoted evidence out |
 | Traces | `lib/engine/trace.ts`, `app/desk/EngineRoom.tsx` | Every run's receipt (route, attempts, tokens, cost, latency, guardrails) shows in the Engine Room and on each card's back |
 | Evals | `evals/`, `.github/workflows/eval-gate.yml`, `digest-evals.yml` | Paula's cases and rubric. The eval gate runs on any pull request that changes prompts, policy, persona or evals |
-| The conference room | `app/sync/`, `lib/room/`, `lib/team/` | Owner-only weekly sync, with its own Tuesday cron (`app/api/cron/sync/`) |
+| The conference room | `app/sync/`, `lib/room/`, `lib/team/` | The weekly team sync, open to visitors through the desk's door, with its own Tuesday cron (`app/api/cron/sync/`) |
 | Release evidence | `evidence/`, `lib/evidence/`, `.github/workflows/release.yml` | The feature-to-test map, and the evidence bundle attached to every release (ADR 0008) |
 
 ## One morning, end to end

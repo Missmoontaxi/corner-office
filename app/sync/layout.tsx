@@ -1,10 +1,7 @@
-import { ownerOnly } from "./gate";
-
-// Every page under /sync is read per request behind the owner gate, so nothing in the room is built ahead of time
-// or cached where a visitor could reach it.
+// The conference room is open to every visitor (#32). Every page under /sync is read per request, and the
+// meeting's text comes from the cached sync snapshot or the committed recordings, so a page load never calls a model.
 export const dynamic = "force-dynamic";
 
-export default async function RoomLayout({ children }: { children: React.ReactNode }) {
-  await ownerOnly();
+export default function RoomLayout({ children }: { children: React.ReactNode }) {
   return children;
 }

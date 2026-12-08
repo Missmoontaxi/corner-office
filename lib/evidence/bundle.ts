@@ -151,7 +151,7 @@ export function bundleMarkdown(b: Bundle, repo: string): string {
     "## Tests",
     "",
     runLine("Unit", b.tests.unit),
-    runLine("Browser, the viewport matrix and the room gate", b.tests.browser),
+    runLine("Browser, the viewport matrix and the open room", b.tests.browser),
     ...[...b.tests.unit.failures, ...b.tests.browser.failures].map((f) => `  - Failed, ${f}`),
     `- Feature-to-test map, ${b.testMap.features} features, every one with a test${b.testMap.problems.length ? `, except ${b.testMap.problems.length} problems` : ""}. [The map](${repo}/blob/${b.commit}/docs/handoff/desk-digest/test-map.md)`,
     "",
