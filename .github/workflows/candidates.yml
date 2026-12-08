@@ -1,6 +1,7 @@
 name: candidates
 # Candidate check for #25, on the capped ci-candidates gateway key. Runs by hand, and on a PR that changes
-# the check itself, so a new key or route is proven before the admission run. A few cents per run.
+# the check itself, so a new key or route is proven before the admission run. A few cents per run. Dependabot's pull
+# requests get no repo secrets, so the check skips them rather than failing on a missing key.
 on:
   workflow_dispatch:
   pull_request:
@@ -11,7 +12,7 @@ permissions:
   contents: read
 jobs:
   candidates:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
