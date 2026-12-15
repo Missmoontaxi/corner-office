@@ -65,3 +65,23 @@ test.describe("the door's label", () => {
     await expect(label).toHaveCSS("opacity", "1");
   });
 });
+
+// A shared /sync link previews as the room, and the desk keeps its own card.
+test.describe("the room's link preview", () => {
+  const meta = (body: string, key: string) =>
+    body.match(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`))?.[1];
+
+  test("a shared room link previews as the room", async ({ request }) => {
+    const body = await (await request.get("/sync")).text();
+    expect(meta(body, "og:title")).toBe("Conference Room");
+    expect(meta(body, "og:description")).toBe("Join the weekly team sync");
+    expect(meta(body, "og:url")).toBe("https://lab.moontaxilab.com/sync");
+    expect(meta(body, "og:image")).toBe("https://lab.moontaxilab.com/og/sync-share.jpg");
+    expect(meta(body, "og:site_name")).toBe("Corner Office");
+    expect(meta(body, "twitter:card")).toBe("summary_large_image");
+    expect((await request.get("/og/sync-share.jpg")).status()).toBe(200);
+
+    const desk = await (await request.get("/")).text();
+    expect(meta(desk, "og:image")).toBe("https://lab.moontaxilab.com/og/corner-office-share.jpg");
+  });
+});
