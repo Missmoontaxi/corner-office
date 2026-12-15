@@ -1,6 +1,7 @@
 <!doctype html>
-<!-- Source for public/og/corner-office-share.jpg, the 1200 by 630 link preview. Open in a browser, screenshot the
-     #b card at 1200 by 630 and save as a JPEG. Uses the wide office painting and the desk headline font. -->
+<!-- Source for the 1200 by 630 link previews. Open in a browser, screenshot a card at 1200 by 630 and save as a JPEG.
+     #b is public/og/corner-office-share.jpg on the wide office painting, and #room is public/og/sync-share.jpg on the
+     wide conference room painting. Both use the desk headline font. -->
 <html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Inter:wght@400;500&display=block" rel="stylesheet">
 <style>
@@ -15,7 +16,9 @@
 .b .txt{position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .b .t{font-size:112px;text-shadow:0 4px 24px rgba(0,0,0,.5)}.b p{font-size:30px;margin:18px 0 0;color:rgba(255,255,255,.88);text-shadow:0 2px 12px rgba(0,0,0,.6)}
 .b .pill{margin-top:30px;font-size:22px;padding:10px 22px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}
+.room{background-image:url("../public/rooms/conference/conference-wide-art-v1.webp");background-position:center 45%}
 </style></head><body>
 <div class="card b" id="b"><div class="txt"><h1 class="t">Corner Office</h1><p>An AI chief of staff demo by Paula McMahon</p><div class="pill">Every card flips to a receipt</div></div></div>
+<div class="card b room" id="room"><div class="txt"><h1 class="t">Conference Room</h1><p>Join the weekly team sync</p><div class="pill">Corner Office, an AI chief of staff demo by Paula McMahon</div></div></div>
 </body></html>
 
