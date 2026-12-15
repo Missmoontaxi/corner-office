@@ -47,8 +47,8 @@ const ACTIONS: Record<string, { name: string; label: string; open: Open }> = {
   mouse: { name: "Mouse", label: "Open today\u2019s brief", open: { kind: "monitor", tab: "brief" } },
 };
 
-// The door to the conference room (#32). On the whole painting it is a hotspot, and phones, whose crop leaves the
-// door out, reach the room from "What's on the desk".
+// The door to the conference room (#32). It is a hotspot on the whole painting and on the phone crop, which shows
+// most of it (Paula, Tue 12/15), and phones can also reach the room from "What's on the desk".
 const DOOR = { name: "Conference Room", label: "Join the weekly team sync", href: "/sync" };
 
 const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -286,14 +286,17 @@ export function Desk({ data, initial }: { data: DeskData; initial?: string }) {
                 className="group absolute rounded-md focus-visible:outline-4 focus-visible:outline-sky-300 hover:bg-white/5"
                 style={px(t.hit)}
               >
-                {/* The door is easy to miss, so a hover or keyboard focus names where it goes (Paula, Mon 12/7). */}
-                <span
-                  aria-hidden
-                  data-testid="door-label"
-                  className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-                >
-                  {DOOR.label}
-                </span>
+                {/* The door is easy to miss, so a hover or keyboard focus names where it goes (Paula, Mon 12/7). Phones
+                    show only part of the door, where the label would run off the screen, so it is on the wide frame only. */}
+                {wide ? (
+                  <span
+                    aria-hidden
+                    data-testid="door-label"
+                    className="pointer-events-none absolute top-1/3 left-1/2 -translate-x-1/2 rounded-full bg-black/75 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-white opacity-0 shadow-lg ring-1 ring-white/20 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                  >
+                    {DOOR.label}
+                  </span>
+                ) : null}
               </Link>
             );
           const a = ACTIONS[t.id];

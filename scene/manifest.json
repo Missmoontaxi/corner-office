@@ -43,15 +43,10 @@
     { "id": "cards", "live": "10/30", "box": { "x0": 68.8, "x1": 73.4, "y0": 80.3, "y1": 83.9 }, "hit": { "x0": 68.7, "x1": 74.9, "y0": 79.0, "y1": 88.4 } },
     { "id": "coffee", "live": "10/22", "box": { "x0": 25.9, "x1": 33.2, "y0": 76.0, "y1": 89.5 } },
     { "id": "phone", "live": "set dressing", "box": { "x0": 32.0, "x1": 38.4, "y0": 83.2, "y1": 92.2 } },
-    { "id": "drawer_pull", "live": "10/22", "box": { "x0": 46.0, "x1": 54.8, "y0": 94.0, "y1": 98.8 }, "hit": { "x0": 46.0, "x1": 54.8, "y0": 92.0, "y1": 99.5 } }
+    { "id": "drawer_pull", "live": "10/22", "box": { "x0": 46.0, "x1": 54.8, "y0": 94.0, "y1": 98.8 }, "hit": { "x0": 46.0, "x1": 54.8, "y0": 92.0, "y1": 99.5 } },
+    { "id": "door", "live": "11/20", "box": { "x0": 67.0, "x1": 79.3, "y0": 10.0, "y1": 70.5 }, "hit": { "x0": 67.0, "x1": 79.3, "y0": 10.0, "y1": 63.0 }, "note": "The phone crop ends at 76, so phones show most of the door and its tap area stops at the screen's edge (Paula, Tue 12/15)" }
   ],
   "desktop_only": [
-    {
-      "id": "door",
-      "live": "11/20",
-      "box": { "x0": 67.0, "x1": 79.3, "y0": 10.0, "y1": 70.5 },
-      "hit": { "x0": 67.0, "x1": 79.3, "y0": 10.0, "y1": 63.0 }
-    },
     {
       "id": "wall_screen",
       "live": "idea",
