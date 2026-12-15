@@ -89,13 +89,19 @@ export function sceneLayout(manifest: SceneManifest) {
     return { x0: x(b.x0), x1: x(b.x1), y0: y(b.y0), y1: y(b.y1) };
   }
 
+  // A hit area on the phone stops at the crop's edges, so an object the crop cuts, like the office door, is tapped
+  // on the part the phone shows.
+  function inCrop(b: Box, frame: Frame): Box {
+    return frame === "wide" ? b : { ...b, x0: Math.max(0, b.x0), x1: Math.min(100, b.x1) };
+  }
+
   // Everything that gets a button. Set dressing never does. Objects outside the phone crop live in the manifest's
   // desktop_only list and get a button on the wide frame only, so phones reach those through the button row instead.
   function liveTargets(frame: Frame = "phone"): { id: string; live: string; box: Box; hit: Box }[] {
     const wideOnly = frame === "wide" ? (manifest.desktop_only ?? []).filter((o) => o.live !== "idea") : [];
     return [...manifest.objects, ...wideOnly]
       .filter((o) => o.live !== "set dressing")
-      .map((o) => ({ id: o.id, live: o.live, box: toCanvas(o.box, frame), hit: toCanvas(o.hit ?? o.box, frame) }));
+      .map((o) => ({ id: o.id, live: o.live, box: toCanvas(o.box, frame), hit: inCrop(toCanvas(o.hit ?? o.box, frame), frame) }));
   }
 
   function layoutScene(width: number, height: number): SceneLayout {

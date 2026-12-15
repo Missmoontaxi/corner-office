@@ -39,12 +39,22 @@ test.describe("the open room", () => {
     await expect(page.getByRole("heading", { name: SHELL })).toBeAttached();
   });
 
+  test("a phone walks in through the door it can see", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const door = page.getByTestId("hit-door");
+    // The crop cuts the door, so its tap area stops at the screen's edge once the layout has read the screen.
+    await expect.poll(async () => { const b = (await door.boundingBox())!; return b.x + b.width; }).toBeLessThanOrEqual(390 + 0.5);
+    await door.tap();
+    await expect(page).toHaveURL(/\/sync$/);
+    await expect(page.getByRole("heading", { name: SHELL })).toBeAttached();
+  });
+
   test("a phone reaches the room from What's on the desk", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
-    await expect(page.getByTestId("hit-door")).toHaveCount(0);
     await page.getByRole("button", { name: "What’s on the desk" }).click();
-    await page.getByRole("link", { name: /Conference Room/ }).click();
+    await page.getByRole("dialog").getByRole("link", { name: /Conference Room/ }).click();
     await expect(page).toHaveURL(/\/sync$/);
     await expect(page.getByRole("heading", { name: SHELL })).toBeAttached();
   });

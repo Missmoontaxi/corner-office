@@ -367,6 +367,7 @@
         { "file": "tests/room-open.spec.ts", "name": "the room's page never carries the planted note or its address" },
         { "file": "tests/room-open.spec.ts", "name": "the door on the whole painting walks into the room" },
         { "file": "tests/room-open.spec.ts", "name": "hovering the door names where it goes" },
+        { "file": "tests/room-open.spec.ts", "name": "a phone walks in through the door it can see" },
         { "file": "tests/room-open.spec.ts", "name": "a phone reaches the room from What's on the desk" },
         { "file": "tests/room-open.spec.ts", "name": "a shared room link previews as the room" }
       ]
